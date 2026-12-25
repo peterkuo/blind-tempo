@@ -1,0 +1,3976 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="Blind Tempo — Offline blind-timing and silent-rhythm party instrument with thermal-tape millisecond error plots. Zero ads, zero uploads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blind Tempo">
+  <meta property="og:description" content="Offline blind-timing and silent-rhythm party instrument with thermal-tape millisecond error plots. Zero ads, zero uploads.">
+  <title>Blind Tempo</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --top-gap: 12px;
+  --bg: #f4f1ea;
+  --surface: #fbf9f4;
+  --surface-alt: #eae4d7;
+  --paper: #fdfcf8;
+  --ink: #181715;
+  --ink-muted: #5b554c;
+  --line: #d4cdc0;
+  --line-strong: #9f9789;
+  --accent: #c83b1e;
+  --accent-ink: #ffffff;
+  --ok: #1b5e46;
+  --ok-bg: #e7f2ed;
+  --warn: #945608;
+  --warn-bg: #f7efe0;
+  --danger-bg: #f9e9e5;
+  --blackout: #0b0b0a;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+#update[hidden] { display: none; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, .blind-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.icon-svg.tiny { width: 15px; height: 15px; }
+
+.shell {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 16px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.version-line {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1.05rem;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.icon-btn:hover { background: var(--surface-alt); border-color: var(--line-strong); }
+
+.ghost-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+.ghost-btn:hover { background: var(--surface-alt); }
+.ghost-btn.full-width { width: 100%; }
+
+/* Segmented Mode Tabs */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.mode-tab {
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.mode-tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Main Stage */
+.main-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.instrument-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Dial Readout */
+.dial-readout {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dial-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.dial-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(3rem, 13vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.dial-unit {
+  font-size: 0.42em;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-inline-start: 4px;
+  letter-spacing: 0;
+}
+
+.dial-hint {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+/* Decorative hairline calibration ruler */
+.meter-rule {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 18px;
+  padding-inline: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.meter-rule .tick {
+  width: 1px;
+  height: 6px;
+  background: var(--line-strong);
+}
+.meter-rule .tick.major { height: 11px; background: var(--ink-muted); }
+.meter-rule .tick.center { width: 2px; height: 16px; background: var(--accent); }
+
+/* Controls */
+.controls-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  flex-wrap: wrap;
+}
+
+.ctrl-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.text-input, .select-input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+.text-input {
+  flex: 1 1 170px;
+  max-width: 250px;
+  min-width: 0;
+}
+.select-input {
+  max-width: 190px;
+}
+
+.toggle-pill {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.toggle-pill[aria-pressed="true"] {
+  background: var(--danger-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.step-btn {
+  width: 46px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.step-btn:hover { background: var(--surface-alt); }
+.step-val {
+  min-width: 40px;
+  text-align: center;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1rem;
+  border-inline: 1px solid var(--line);
+  padding: 0 8px;
+}
+
+/* Primary Buttons */
+.start-slot { padding-top: 4px; }
+
+.primary-btn {
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.08rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 80ms ease, filter 120ms ease;
+}
+.primary-btn:hover { filter: brightness(0.95); }
+.primary-btn:active { transform: translateY(1px); }
+
+.btn-sub {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.88;
+}
+
+.secondary-btn {
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.secondary-btn:hover { background: var(--surface-alt); }
+
+.text-danger-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.text-danger-btn:hover { background: var(--danger-bg); }
+
+.ready-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.action-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Single Reveal Card */
+.reveal-card { gap: 16px; }
+.reveal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.reveal-who {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  max-width: 65%;
+  overflow-wrap: anywhere;
+}
+.stamp {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border: 2px solid var(--ok);
+  border-radius: 4px;
+  color: var(--ok);
+  background: var(--ok-bg);
+  transform: rotate(-3deg);
+  white-space: nowrap;
+}
+.reveal-main {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.reveal-caption {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.reveal-time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.8rem, 12vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+.reveal-error-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.reveal-delta {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+.reveal-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+.reveal-tag.is-perfect { background: var(--ok-bg); color: var(--ok); }
+.reveal-tag.is-late { background: var(--danger-bg); color: var(--accent); }
+.reveal-tag.is-early { background: var(--warn-bg); color: var(--warn); }
+
+.reveal-tape-mini {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.reveal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Thermal Receipt Tape */
+.receipt-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.receipt {
+  filter: drop-shadow(0 6px 14px rgba(24, 23, 21, 0.08));
+}
+
+.receipt-saw {
+  height: 10px;
+  width: 100%;
+  background-repeat: repeat-x;
+  background-size: 16px 10px;
+}
+.receipt-saw.top {
+  background-image:
+    linear-gradient(-45deg, var(--paper) 5px, transparent 0),
+    linear-gradient(45deg, var(--paper) 5px, transparent 0);
+  background-position: left bottom;
+  background-size: 10px 10px;
+}
+.receipt-saw.bottom {
+  background-image:
+    linear-gradient(135deg, var(--paper) 5px, transparent 0),
+    linear-gradient(225deg, var(--paper) 5px, transparent 0);
+  background-position: left top;
+  background-size: 10px 10px;
+}
+
+.receipt-body {
+  background: var(--paper);
+  border-inline: 1px solid var(--line);
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-head {
+  border-bottom: 1px dashed var(--line-strong);
+  padding-bottom: 10px;
+}
+.receipt-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.receipt-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+.receipt-clock {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.receipt-sub {
+  margin: 4px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+}
+
+.receipt-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.kpi-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.kpi-label {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+.kpi-val {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.kpi-val.is-ok { color: var(--ok); }
+.kpi-val.is-accent { color: var(--accent); }
+
+.receipt-chart-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+}
+.receipt-chart-title {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+.receipt-svg-host {
+  width: 100%;
+  overflow-x: auto;
+}
+.receipt-svg-host svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.receipt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.swatch.ok { background: var(--ok-bg); border: 1px solid var(--ok); }
+.swatch.dot { background: var(--ink); border-radius: 999px; }
+.swatch.ideal { background: var(--accent); width: 2px; height: 10px; border-radius: 0; }
+
+.receipt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px dashed var(--line-strong);
+}
+.receipt-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 2px;
+  border-bottom: 1px dotted var(--line);
+  font-size: 0.82rem;
+}
+.receipt-rank {
+  min-width: 28px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+.receipt-name-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.receipt-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.receipt-name {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.receipt-subline {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.receipt-badge {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.receipt-badge.perfect { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+.receipt-badge.culprit { background: var(--danger-bg); color: var(--accent); border: 1px solid var(--accent); }
+.receipt-badge.spark { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+.receipt-badge.best { background: var(--ok-bg); color: var(--ok); }
+
+.receipt-val-col {
+  text-align: end;
+  white-space: nowrap;
+}
+.receipt-primary-val {
+  display: block;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+.receipt-delta-val {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.receipt-delta-val.is-ok { color: var(--ok); font-weight: 700; }
+.receipt-delta-val.is-accent { color: var(--accent); font-weight: 700; }
+
+.receipt-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+  padding-top: 4px;
+}
+
+.tape-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* FULLSCREEN BLACKOUT / CUE STAGE */
+.blind-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px calc(env(safe-area-inset-bottom, 0px) + 30px);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.blind-stage.is-blackout {
+  background: var(--blackout);
+  color: #f0ece2;
+}
+
+.blind-pulse-ring {
+  position: fixed;
+  inset: 14px;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  pointer-events: none;
+  opacity: 0;
+}
+.blind-pulse-ring.pulse {
+  animation: fakePulse 260ms ease-out;
+}
+@keyframes fakePulse {
+  0% { border-color: rgba(200, 59, 30, 0.55); opacity: 1; }
+  100% { border-color: rgba(200, 59, 30, 0); opacity: 0; }
+}
+
+.blind-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.blind-phase {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.blind-stage.is-blackout .blind-phase { opacity: 0.35; }
+
+.blind-cancel {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 124, 114, 0.45);
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.blind-stage.is-blackout .blind-cancel { opacity: 0.42; border-color: rgba(240, 236, 226, 0.25); }
+.blind-cancel:hover { opacity: 1; }
+
+.blind-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  flex: 1;
+  pointer-events: none;
+}
+
+.blind-clock {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(3.6rem, 18vw, 6.2rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.blind-stage.is-blackout .blind-clock {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+.beat-lamp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.beat-lamp {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  border: 2px solid rgba(240, 236, 226, 0.28);
+  background: transparent;
+  transition: transform 70ms ease-out, background-color 70ms ease-out, border-color 70ms ease-out;
+}
+.beat-lamp.lit {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.16);
+}
+.beat-lamp.accent {
+  background: #f0ece2;
+  border-color: #f0ece2;
+  transform: scale(1.24);
+}
+.beat-dots {
+  display: flex;
+  gap: 10px;
+}
+.b-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 236, 226, 0.35);
+  background: transparent;
+}
+.b-dot.done { background: #f0ece2; border-color: #f0ece2; }
+
+.blind-prompt {
+  margin: 0;
+  font-size: clamp(1.05rem, 4vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.blind-stage.is-blackout .blind-prompt { opacity: 0.45; }
+
+.blind-sub {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  opacity: 0.45;
+  min-height: 1.4em;
+}
+
+.blind-flash {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 1.6em;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+/* Dialogs */
+.modal-dialog {
+  width: min(92vw, 480px);
+  max-height: 86vh;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-y: auto;
+}
+.modal-dialog::backdrop {
+  background: rgba(24, 23, 21, 0.48);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.help-section {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.help-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+.help-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+.muted-note {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin: 10px 0 0;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#update {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+#offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  margin-top: 6px;
+}
+#offline:hover { background: var(--surface-alt); }
+#offline small {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+#updateStatus {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+#versions {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--bg);
+}
+#versions summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+.current-version {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  margin: 6px 0;
+}
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#pastVersions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+#pastVersions li div, #pastVersions li span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#pastVersions a { color: var(--accent); }
+#allVersions {
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.all-tools-wrap { margin-top: 10px; }
+.all-tools-wrap a {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.modal-dialog footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.modal-dialog footer p { margin: 0; }
+.modal-dialog footer a { color: var(--ink); font-weight: 600; }
+
+.copy-area {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  resize: vertical;
+}
+.dialog-foot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/* Toast (never shifts layout) */
+.toast {
+  position: fixed;
+  inset-inline-start: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  transform: translate(-50%, 10px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1200;
+  transition: opacity 180ms ease, transform 180ms ease;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+[dir="rtl"] .toast {
+  transform: translate(50%, 10px);
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+[dir="rtl"] .toast.show {
+  transform: translate(50%, 0);
+}
+
+/* Responsive adjustments */
+@media (max-width: 420px) {
+  .shell { padding-inline: 12px; }
+  .instrument-card { padding: 18px 14px 14px; }
+  .ghost-btn .btn-text { display: none; }
+  .ghost-btn { min-width: 44px; padding-inline: 10px; }
+  .chip-group { justify-content: flex-start; }
+  .ctrl-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .ctrl-row .stepper, .ctrl-row .toggle-pill, .ctrl-row .text-input { align-self: flex-start; }
+  .text-input { width: 100%; max-width: none; flex: 0 0 auto; height: 44px; }
+  .action-pair { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 720px) {
+  .shell { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); gap: 20px; }
+  .instrument-card { padding: 28px 26px 24px; }
+  .receipt-kpis { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+  <div class="shell" id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">Blind Tempo</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small><span class="beta-tag"> · Beta</span><span class="author-by"> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Sound on">
+          <svg class="icon-svg" id="soundIconOn" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.5a9.5 9.5 0 0 1 0 13"></path>
+          </svg>
+          <svg class="icon-svg" id="soundIconOff" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="m22 9-6 6"></path>
+            <path d="m16 9 6 6"></path>
+          </svg>
+        </button>
+        <button id="shareBtn" class="ghost-btn" type="button" aria-label="Share">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
+          </svg>
+          <span class="btn-text" id="shareLabel" data-text="share">Share</span>
+        </button>
+        <button id="help" class="icon-btn" type="button" aria-label="Help & Settings" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="main-stage">
+      <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="Game mode">
+        <button class="mode-tab" id="tabBlind" role="tab" type="button" data-mode="blind" aria-selected="true">Blind Stop</button>
+        <button class="mode-tab" id="tabRelay" role="tab" type="button" data-mode="relay" aria-selected="false">Relay Split</button>
+        <button class="mode-tab" id="tabBeat" role="tab" type="button" data-mode="beat" aria-selected="false">Blind Beat</button>
+      </nav>
+
+      <!-- READY / INSTRUMENT PANEL -->
+      <section class="instrument-card" id="readyPanel">
+        <div class="dial-readout">
+          <span class="dial-eyebrow" id="dialEyebrow">BLIND STOP</span>
+          <div class="dial-value" id="dialValue" dir="ltr">10.00<span class="dial-unit">s</span></div>
+          <p class="dial-hint" id="dialHint">Visible for 3.0s, then blackout</p>
+        </div>
+
+        <!-- Subtle precision scale rule -->
+        <div class="meter-rule" aria-hidden="true">
+          <span class="tick major"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+          <span class="tick center"></span>
+          <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick major"></span>
+        </div>
+
+        <!-- Mode-specific compact controls -->
+        <div class="controls-grid" id="blindControls">
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="targetLabel">Target</span>
+            <div class="chip-group" id="blindTargets">
+              <button class="chip" type="button" data-target="3" aria-pressed="false">3.00s</button>
+              <button class="chip" type="button" data-target="5" aria-pressed="false">5.00s</button>
+              <button class="chip" type="button" data-target="10" aria-pressed="true">10.00s</button>
+              <button class="chip" type="button" data-target="15" aria-pressed="false">15.00s</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="playerNameInput" id="playerNameLabel">Player name</label>
+            <input id="playerNameInput" class="text-input" type="text" maxlength="20" autocomplete="off" placeholder="Optional name (e.g. Alex)">
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="heartLabel">Fake Heartbeat</span>
+            <button id="heartToggle" class="toggle-pill" type="button" aria-pressed="false">
+              <svg class="icon-svg tiny" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12h4l2-5 4 10 2-5h6"></path>
+              </svg>
+              <span id="heartToggleText">Off</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-grid" id="relayControls" hidden>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="relayTargetLabel">Target</span>
+            <div class="chip-group" id="relayTargets">
+              <button class="chip" type="button" data-relay-target="10" aria-pressed="false">10.00s</button>
+              <button class="chip" type="button" data-relay-target="15" aria-pressed="true">15.00s</button>
+              <button class="chip" type="button" data-relay-target="20" aria-pressed="false">20.00s</button>
+              <button class="chip" type="button" data-relay-target="30" aria-pressed="false">30.00s</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="relayPlayersLabel">Players</span>
+            <div class="stepper" dir="ltr">
+              <button id="relayMinus" class="step-btn" type="button" aria-label="Remove player">−</button>
+              <output id="relayCount" class="step-val">4</output>
+              <button id="relayPlus" class="step-btn" type="button" aria-label="Add player">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-grid" id="beatControls" hidden>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="bpmLabel">Tempo</span>
+            <div class="chip-group" id="beatBpms">
+              <button class="chip" type="button" data-bpm="80" aria-pressed="false">80</button>
+              <button class="chip" type="button" data-bpm="100" aria-pressed="true">100</button>
+              <button class="chip" type="button" data-bpm="120" aria-pressed="false">120</button>
+              <button class="chip" type="button" data-bpm="140" aria-pressed="false">140</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="beatPlayersLabel">Players</span>
+            <div class="stepper" dir="ltr">
+              <button id="beatMinus" class="step-btn" type="button" aria-label="Remove player">−</button>
+              <output id="beatCount" class="step-val">4</output>
+              <button id="beatPlus" class="step-btn" type="button" aria-label="Add player">+</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="cueLabel">4-Beat Cue</span>
+            <div class="chip-group" id="beatCues">
+              <button class="chip" type="button" data-cue="audio" aria-pressed="true">Woodblock</button>
+              <button class="chip" type="button" data-cue="visual" aria-pressed="false">Silent Pulse</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="roundsLabel">Rounds</span>
+            <div class="chip-group" id="beatRounds">
+              <button class="chip" type="button" data-rounds="1" aria-pressed="true">1×</button>
+              <button class="chip" type="button" data-rounds="2" aria-pressed="false">2×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-slot">
+          <button id="startBtn" class="primary-btn" type="button">
+            <span id="startBtnLabel">Start Blind Run</span>
+            <small class="btn-sub" id="startBtnSub">or press Space</small>
+          </button>
+        </div>
+
+        <div class="ready-foot" id="readyFoot" hidden>
+          <button id="viewTapeReadyBtn" class="ghost-btn" type="button">View Tape</button>
+          <button id="clearRoundReadyBtn" class="text-danger-btn" type="button">Reset Round</button>
+        </div>
+      </section>
+
+      <!-- SINGLE REVEAL CARD (Blind Stop immediate hit feedback) -->
+      <section class="instrument-card reveal-card" id="revealPanel" hidden>
+        <div class="reveal-top">
+          <span class="reveal-who" id="revealWho">P1</span>
+          <span class="stamp" id="revealStamp" hidden>DEAD-ON HIT</span>
+        </div>
+        <div class="reveal-main" dir="ltr">
+          <span class="reveal-caption" id="revealCaption">Stopped at</span>
+          <output class="reveal-time" id="revealTime">10.000<span class="dial-unit">s</span></output>
+          <div class="reveal-error-row">
+            <span class="reveal-delta" id="revealDelta">0 ms</span>
+            <span class="reveal-tag" id="revealTag">exact</span>
+          </div>
+        </div>
+        <div class="reveal-tape-mini" id="revealMiniTape" aria-label="Error scale"></div>
+        <div class="reveal-actions">
+          <button id="nextPlayerBtn" class="primary-btn" type="button">Next Player</button>
+          <div class="action-pair">
+            <button id="showTapeBtn" class="secondary-btn" type="button">View Tape (1)</button>
+            <button id="retryRoundBtn" class="secondary-btn" type="button">Reset Round</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- THERMAL RECEIPT TAPE (Full Results & Error Chart) -->
+      <section class="receipt-wrap" id="tapePanel" hidden>
+        <article class="receipt" id="receiptCard">
+          <div class="receipt-saw top" aria-hidden="true"></div>
+          <div class="receipt-body">
+            <header class="receipt-head">
+              <div class="receipt-title-row">
+                <h2 id="tapeTitle">TIMING RECEIPT</h2>
+                <span class="receipt-clock" id="tapeTimestamp" dir="ltr"></span>
+              </div>
+              <p class="receipt-sub" id="tapeSubtitle"></p>
+            </header>
+
+            <div class="receipt-kpis" id="receiptKpis"></div>
+
+            <div class="receipt-chart-block">
+              <div class="receipt-chart-title" id="tapeChartTitle"></div>
+              <div class="receipt-svg-host" id="tapeSvgHost"></div>
+              <div class="receipt-legend" id="tapeLegend"></div>
+            </div>
+
+            <ol class="receipt-list" id="tapeList"></ol>
+
+            <footer class="receipt-foot" dir="ltr">
+              <span>BLIND TEMPO · <span id="tapeVersion">v001</span></span>
+              <span>by TaiOne</span>
+            </footer>
+          </div>
+          <div class="receipt-saw bottom" aria-hidden="true"></div>
+        </article>
+
+        <div class="tape-actions">
+          <button id="tapeAgainBtn" class="primary-btn" type="button">Run Again</button>
+          <div class="action-pair">
+            <button id="copySummaryBtn" class="secondary-btn" type="button">
+              <svg class="icon-svg tiny" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copySummaryLabel">Copy Summary</span>
+            </button>
+            <button id="tapeShareBtn" class="secondary-btn" type="button">
+              <svg class="icon-svg tiny" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <path d="m7 8 5-5 5 5"></path>
+                <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
+              </svg>
+              <span id="tapeShareLabel" data-text="share">Share</span>
+            </button>
+          </div>
+          <button id="tapeAddPlayerBtn" class="ghost-btn full-width" type="button" hidden>Next Player</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FULLSCREEN BLACKOUT / CUE TAP STAGE -->
+  <div class="blind-stage" id="blindStage" hidden role="button" tabindex="0" aria-label="Tap anywhere">
+    <div class="blind-pulse-ring" id="blindPulseRing" aria-hidden="true"></div>
+    <div class="blind-top">
+      <span class="blind-phase" id="blindPhase">CALIBRATE</span>
+      <button id="cancelRunBtn" class="blind-cancel" type="button">Cancel</button>
+    </div>
+    <div class="blind-center">
+      <div class="blind-clock" id="blindClock" dir="ltr">0.00</div>
+      <div class="beat-lamp-wrap" id="beatLampWrap" hidden>
+        <div class="beat-lamp" id="beatLamp"></div>
+        <div class="beat-dots" id="beatDots" aria-hidden="true">
+          <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+        </div>
+      </div>
+      <p class="blind-prompt" id="blindPrompt">Tap anywhere to stop</p>
+      <p class="blind-sub" id="blindSub"></p>
+    </div>
+    <div class="blind-flash" id="blindFlash" aria-hidden="true"></div>
+  </div>
+
+  <!-- MANUAL COPY FALLBACK DIALOG -->
+  <dialog class="modal-dialog" id="copyDialog" aria-labelledby="copyDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="copyDialogTitle">Copy</h2>
+      <button id="copyDialogClose" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <p id="copyDialogHint"></p>
+    <textarea id="copyDialogText" class="copy-area" rows="7" readonly></textarea>
+    <div class="dialog-foot-row">
+      <button id="copyDialogDone" class="secondary-btn" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <!-- HELP & SETTINGS DIALOG -->
+  <dialog class="modal-dialog" id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 id="helpIntroTitle">How to play</h3>
+      <ul class="help-list">
+        <li id="helpBlind"></li>
+        <li id="helpRelay"></li>
+        <li id="helpBeat"></li>
+      </ul>
+      <p class="muted-note" id="helpPrivacy"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 id="settingsTitle">Settings</h3>
+      <div class="setting-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" class="select-input" aria-label="Language"></select>
+      </div>
+      <div class="setting-row">
+        <span id="soundLabel">Synthesized audio</span>
+        <button id="soundSettingBtn" class="toggle-pill" type="button" aria-pressed="true">On</button>
+      </div>
+      <div class="setting-row">
+        <span id="hapticsLabel">Haptic feedback</span>
+        <button id="hapticsSettingBtn" class="toggle-pill" type="button" aria-pressed="true">On</button>
+      </div>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appName": "Blind Tempo",
+    "betaTag": "Beta",
+    "share": "Share",
+    "shareCopied": "Link copied",
+    "shareTitle": "Blind Tempo",
+    "shareText": "Offline blind-timing & rhythm party instrument with thermal-tape error plots.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Settings",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "allTools": "All Tools · TaiOne",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appName": "盲時紙帶",
+    "betaTag": "Beta",
+    "share": "分享",
+    "shareCopied": "已複製分享連結",
+    "shareTitle": "盲時紙帶",
+    "shareText": "零廣告純離線團康盲測計時與盲拍紙帶儀器，一眼揪出帶偏全場的節奏戰犯。",
+    "shareManual": "請手動複製分享連結：",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "說明與設定",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "allTools": "更多小工具清單",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appName": "盲时纸带",
+    "betaTag": "Beta",
+    "share": "分享",
+    "shareCopied": "已复制链接",
+    "shareTitle": "盲时纸带",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "请手动复制分享链接：",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "allTools": "更多小工具",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "appName": "ブラインド・テンポ",
+    "betaTag": "Beta",
+    "share": "共有",
+    "shareCopied": "リンクをコピーしました",
+    "shareTitle": "ブラインド・テンポ",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して、バージョン履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動検出",
+    "help": "ヘルプ",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」をタップします。",
+    "installAndroid": "Chrome の ⋮ メニューから「インストール」または「ホーム画面に追加」を選び、画面の案内に従います。",
+    "download": "オフライン版 HTML をダウンロード",
+    "browserUpdates": "ブラウザーはページを開くたびに更新を確認します。",
+    "updates": "インストール済みのアプリは「更新を確認してインストール」を押したときに更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン HTML として保存します。インストール済みアプリは更新されません。新版が必要な場合はもう一度ダウンロードしてください。",
+    "fixedVersion": "この HTML ファイルはオンラインでも自動更新されません。新版が必要な場合は再ダウンロードしてください。",
+    "author": "TaiOne は「台湾」に近い発音です。この小さな道具を気に入ったら、台湾のことも少し好きになってもらえたら嬉しいです。",
+    "allTools": "すべてのツール",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "すでに最新版です。",
+    "updated": "更新を保存しました。次回開くときに反映されます。",
+    "updateFailed": "更新できませんでした。接続を確認してもう一度お試しください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "appName": "블라인드 템포",
+    "betaTag": "Beta",
+    "share": "공유",
+    "shareCopied": "링크 복사됨",
+    "shareTitle": "블라인드 템포",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "고정된 이전 버전을 새 탭에서 별도 설정으로 열거나 HTML 파일로 다운로드합니다. 현재 앱은 바뀌지 않습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 보기",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용할 수 있는 이전 버전이 없습니다.",
+    "pastUnavailable": "연결을 확인한 뒤 버전 기록을 다시 열어 주세요.",
+    "language": "언어",
+    "auto": "자동 감지",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 누르세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 뒤 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저는 페이지를 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치한 앱은 ‘업데이트 확인 및 설치’를 눌러야 업데이트되며 다음에 열 때 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML 파일로 저장합니다. 설치한 앱은 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "fixedVersion": "이 HTML 파일은 온라인 상태에서도 자동 업데이트되지 않습니다. 새 버전이 필요하면 다시 다운로드하세요.",
+    "author": "TaiOne은 ‘타이완(Taiwan)’과 비슷하게 들립니다. 이 작은 도구들이 마음에 드신다면 대만도 조금 더 좋아해 주셨으면 합니다.",
+    "allTools": "모든 도구",
+    "clear": "지우기",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "이미 최신 버전입니다.",
+    "updated": "업데이트를 저장했습니다. 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "appName": "Tempo a ciegas",
+    "betaTag": "Beta",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado",
+    "shareTitle": "Tempo a ciegas",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en una pestaña nueva con ajustes separados o descarga su archivo HTML. Tu app actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Revisa tu conexión y vuelve a abrir el historial de versiones.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a la pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue los pasos.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones cada vez que abres esta página.",
+    "updates": "Para actualizar la app instalada, pulsa «Buscar e instalar actualizaciones». Se aplicará la próxima vez que la abras.",
+    "downloadHelp": "Guarda la versión actual como archivo HTML sin conexión. Esto no actualiza la app instalada. Vuelve a descargarla cuando haya una nueva versión.",
+    "fixedVersion": "El archivo HTML no se actualiza solo, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena parecido a Taiwán. Si estas pequeñas herramientas te resultan útiles, ojalá también te encariñes un poco más con Taiwán.",
+    "allTools": "Todas las herramientas",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Comprobando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "Actualización guardada. Se aplicará la próxima vez que abras la app.",
+    "updateFailed": "No se pudo actualizar. Revisa la conexión e inténtalo de nuevo."
+  },
+  "pt": {
+    "name": "Português",
+    "appName": "Tempo às cegas",
+    "betaTag": "Beta",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado",
+    "shareTitle": "Tempo às cegas",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em uma nova aba com configurações separadas ou baixe seu arquivo HTML. Seu app atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Verifique sua conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML offline",
+    "browserUpdates": "O navegador verifica atualizações sempre que você abre esta página.",
+    "updates": "Para atualizar o app instalado, toque em “Verificar e instalar atualizações”. A nova versão será aplicada na próxima vez que você abrir o app.",
+    "downloadHelp": "Salve a versão atual como arquivo HTML offline. Isso não atualiza o app instalado. Baixe novamente para ter uma versão mais recente.",
+    "fixedVersion": "Este arquivo HTML nunca se atualiza sozinho, mesmo online. Baixe novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se estas pequenas ferramentas te agradarem, espero que você passe a gostar ainda mais de Taiwan.",
+    "allTools": "Todas as ferramentas",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "Atualização salva. Ela será aplicada na próxima abertura.",
+    "updateFailed": "Falha ao atualizar. Verifique a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "appName": "Tempo à l'aveugle",
+    "betaTag": "Beta",
+    "share": "Partager",
+    "shareCopied": "Lien copié",
+    "shareTitle": "Tempo à l'aveugle",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version figée dans un nouvel onglet avec des réglages distincts ou téléchargez son fichier HTML. Votre application actuelle reste intacte.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Afficher toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune ancienne version disponible.",
+    "pastUnavailable": "Vérifiez votre connexion puis rouvrez l’historique des versions.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les indications.",
+    "download": "Télécharger le HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture de la page.",
+    "updates": "Pour mettre à jour l’app installée, choisissez « Rechercher et installer les mises à jour ». La nouvelle version s’appliquera à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en fichier HTML hors ligne. Cela ne met pas à jour l’app installée. Téléchargez-la à nouveau pour une version plus récente.",
+    "fixedVersion": "Ce fichier HTML ne se met jamais à jour tout seul, même en ligne. Téléchargez-le à nouveau pour obtenir une nouvelle version.",
+    "author": "TaiOne se prononce presque comme Taiwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aussi aimer Taïwan un peu plus.",
+    "allTools": "Tous les outils",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "Vous avez déjà la dernière version.",
+    "updated": "Mise à jour enregistrée. Elle sera appliquée à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez votre connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appName": "Blindes Tempo",
+    "betaTag": "Beta",
+    "share": "Teilen",
+    "shareCopied": "Link kopiert",
+    "shareTitle": "Blindes Tempo",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffnen Sie eine feste Version in einem neuen Tab mit eigenen Einstellungen oder laden Sie die HTML-Datei herunter. Ihre aktuelle App bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfen Sie Ihre Verbindung und öffnen Sie den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "In Chrome das Menü ⋮ öffnen, Installieren oder Zum Startbildschirm hinzufügen wählen und den Hinweisen folgen.",
+    "download": "Offline-HTML herunterladen",
+    "browserUpdates": "Ihr Browser prüft bei jedem Öffnen auf Updates.",
+    "updates": "Um die installierte App zu aktualisieren, wählen Sie „Nach Updates suchen und installieren“. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App wird dadurch nicht aktualisiert. Laden Sie die Datei für eine neuere Version erneut herunter.",
+    "fixedVersion": "Diese HTML-Datei aktualisiert sich auch online nicht von selbst. Für eine neue Version bitte erneut herunterladen.",
+    "author": "TaiOne klingt ähnlich wie Taiwan. Wenn dir diese kleinen Werkzeuge gefallen, magst du Taiwan vielleicht auch ein bisschen lieber.",
+    "allTools": "Alle Werkzeuge",
+    "clear": "Löschen",
+    "checkUpdate": "Nach Updates suchen und installieren",
+    "checking": "Wird geprüft…",
+    "latest": "Bereits auf dem neuesten Stand.",
+    "updated": "Update gespeichert. Es gilt beim nächsten Öffnen.",
+    "updateFailed": "Update fehlgeschlagen. Verbindung prüfen und erneut versuchen."
+  },
+  "it": {
+    "name": "Italiano",
+    "appName": "Tempo alla cieca",
+    "betaTag": "Beta",
+    "share": "Condividi",
+    "shareCopied": "Link copiato",
+    "shareTitle": "Tempo alla cieca",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. L'app attuale resta invariata.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia versioni.",
+    "language": "Lingua",
+    "auto": "Automatico",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari, tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser controlla gli aggiornamenti ogni volta che apri questa pagina.",
+    "updates": "Per aggiornare l’app installata, scegli «Cerca e installa aggiornamenti». La nuova versione si attiverà alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come file HTML offline. Non aggiorna l’app installata. Scarica di nuovo il file per una versione più recente.",
+    "fixedVersion": "Questo file HTML non si aggiorna automaticamente, nemmeno online. Scaricalo di nuovo per ottenere una nuova versione.",
+    "author": "TaiOne suona simile a Taiwan. Se questi piccoli strumenti ti piacciono, spero ti facciano amare Taiwan un po’ di più.",
+    "allTools": "Tutti gli strumenti",
+    "clear": "Cancella",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica…",
+    "latest": "Hai già l’ultima versione.",
+    "updated": "Aggiornamento salvato. Sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "appName": "Слепой темп",
+    "betaTag": "Beta",
+    "share": "Поделиться",
+    "shareCopied": "Ссылка скопирована",
+    "shareTitle": "Слепой темп",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте фиксированную версию в новой вкладке с отдельными настройками или скачайте файл HTML. Текущее приложение не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Показать все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Предыдущих версий пока нет.",
+    "pastUnavailable": "Проверьте соединение и откройте историю версий снова.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран „Домой“» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте подсказкам.",
+    "download": "Скачать офлайн HTML",
+    "browserUpdates": "Браузер проверяет обновления при каждом открытии страницы.",
+    "updates": "Чтобы обновить установленное приложение, выберите «Проверить и установить обновления». Новая версия применится при следующем открытии.",
+    "downloadHelp": "Сохраняет текущую версию в виде офлайн-файла HTML. Это не обновляет установленное приложение. Для новой версии скачайте файл заново.",
+    "fixedVersion": "Этот файл HTML не обновляется сам, даже в сети. Скачайте его заново, чтобы получить новую версию.",
+    "author": "TaiOne звучит похоже на Taiwan (Тайвань). Надеюсь, если вам понравятся эти небольшие инструменты, Тайвань тоже станет вам немного ближе.",
+    "allTools": "Все инструменты",
+    "clear": "Очистить",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас уже последняя версия.",
+    "updated": "Обновление сохранено и применится при следующем открытии.",
+    "updateFailed": "Не удалось обновить. Проверьте соединение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appName": "Kör Tempo",
+    "betaTag": "Beta",
+    "share": "Paylaş",
+    "shareCopied": "Bağlantı kopyalandı",
+    "shareTitle": "Kör Tempo",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Sabit bir sürümü ayrı ayarlarla yeni sekmede açın veya HTML dosyasını indirin. Mevcut uygulamanız değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Kullanılabilir önceki sürüm yok.",
+    "pastUnavailable": "Bağlantınızı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle’ye dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle’yi seçip adımları izleyin.",
+    "download": "Çevrimdışı HTML indir",
+    "browserUpdates": "Tarayıcınız bu sayfayı her açtığınızda güncellemeleri kontrol eder.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle”yi seçin. Yeni sürüm bir sonraki açılışta geçerli olur.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulamayı güncellemez. Yeni sürüm için dosyayı tekrar indirin.",
+    "fixedVersion": "Bu HTML dosyası çevrimiçiyken bile kendini güncellemez. Yeni sürüm için yeniden indirin.",
+    "author": "TaiOne, İngilizcedeki Taiwan (Tayvan) adına benzer okunur. Bu küçük araçları beğenirseniz Tayvan’ı da biraz daha sevmenizi dilerim.",
+    "allTools": "Tüm araçlar",
+    "clear": "Temizle",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Denetleniyor…",
+    "latest": "Zaten en güncel sürüm.",
+    "updated": "Güncelleme kaydedildi. Bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantınızı kontrol edip yeniden deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "appName": "الإيقاع الأعمى",
+    "betaTag": "Beta",
+    "share": "مشاركة",
+    "shareCopied": "تم نسخ الرابط",
+    "shareTitle": "الإيقاع الأعمى",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا في علامة تبويب جديدة بإعدادات منفصلة أو نزّل ملف HTML الخاص به. لن يتغير تطبيقك الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض جميع الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال ثم أعد فتح سجل الإصدارات.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari، اضغط على مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر التثبيت أو الإضافة إلى الشاشة الرئيسية ثم اتبع التعليمات.",
+    "download": "تنزيل HTML دون إنترنت",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند فتح الصفحة.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري الإصدار الجديد عند فتحه في المرة القادمة.",
+    "downloadHelp": "يحفظ الإصدار الحالي كملف HTML دون إنترنت. هذا لا يحدّث التطبيق المثبّت. نزّله مجددًا للحصول على إصدار أحدث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مجددًا للحصول على إصدار أحدث.",
+    "author": "يُلفظ TaiOne قريبًا من Taiwan (تايوان). إذا أعجبتك هذه الأدوات الصغيرة، أتمنى أن تحب تايوان أكثر قليلًا أيضًا.",
+    "allTools": "جميع الأدوات",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقق…",
+    "latest": "أنت تستخدم أحدث إصدار بالفعل.",
+    "updated": "تم حفظ التحديث وسيتم تطبيقه في المرة القادمة.",
+    "updateFailed": "فشل التحديث. تحقق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appName": "ब्लाइंड टेम्पो",
+    "betaTag": "Beta",
+    "share": "साझा करें",
+    "shareCopied": "लिंक कॉपी किया गया",
+    "shareTitle": "ब्लाइंड टेम्पो",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "वर्तमान संस्करण",
+    "pastHint": "अलग सेटिंग्स के साथ पुराने स्थिर संस्करण को नए टैब में खोलें या उसकी HTML फ़ाइल डाउनलोड करें। आपका वर्तमान ऐप नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "कनेक्शन जाँचें और संस्करण इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में Share → Add to Home Screen → Add पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेनू खोलें, Install या Add to Home screen चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार पेज खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट जाँचें और इंस्टॉल करें” चुनें। नया संस्करण अगली बार खोलने पर लागू होगा।",
+    "downloadHelp": "वर्तमान संस्करण को ऑफ़लाइन HTML फ़ाइल के रूप में सहेजता है। यह इंस्टॉल किए गए ऐप को अपडेट नहीं करता। नए संस्करण के लिए फ़ाइल फिर से डाउनलोड करें।",
+    "fixedVersion": "यह HTML फ़ाइल ऑनलाइन होने पर भी अपने आप अपडेट नहीं होती। नए संस्करण के लिए फिर से डाउनलोड करें।",
+    "author": "TaiOne का उच्चारण Taiwan (ताइवान) जैसा है। अगर ये छोटे टूल आपको पसंद आएँ, तो उम्मीद है ताइवान भी आपको थोड़ा और पसंद आएगा।",
+    "allTools": "सभी टूल",
+    "clear": "साफ़ करें",
+    "checkUpdate": "अपडेट जाँचें और इंस्टॉल करें",
+    "checking": "जाँच हो रही है…",
+    "latest": "पहले से नवीनतम संस्करण है।",
+    "updated": "अपडेट सहेजा गया। अगली बार खोलने पर लागू होगा।",
+    "updateFailed": "अपडेट विफल हुआ। कनेक्शन जाँचकर फिर कोशिश करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appName": "ব্লাইন্ড টেম্পো",
+    "betaTag": "Beta",
+    "share": "শেয়ার",
+    "shareCopied": "লিঙ্ক কপি হয়েছে",
+    "shareTitle": "ব্লাইন্ড টেম্পো",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "সংস্করণ ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ একটি স্থির পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা তার HTML ফাইল ডাউনলোড করুন। বর্তমান অ্যাপ অপরিবর্তিত থাকবে।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "সংযোগ পরীক্ষা করে আবার সংস্করণ ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে Share → Add to Home Screen → Add চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলে Install বা Add to Home screen নির্বাচন করুন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইন HTML ডাউনলোড করুন",
+    "browserUpdates": "পৃষ্ঠা খোলার সময় ব্রাউজার আপডেট পরীক্ষা করে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট পরীক্ষা ও ইনস্টল করুন” নির্বাচন করুন। পরের বার খোলার সময় নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণটি অফলাইন HTML ফাইল হিসেবে সংরক্ষণ করে। এটি ইনস্টল করা অ্যাপ আপডেট করে না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "fixedVersion": "অনলাইনে থাকলেও এই HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne উচ্চারণে Taiwan (তাইওয়ান)-এর মতো শোনায়। এই ছোট টুলগুলো ভালো লাগলে আশা করি তাইওয়ানকেও আপনার আরেকটু ভালো লাগবে।",
+    "allTools": "সব টুল",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট পরীক্ষা ও ইনস্টল করুন",
+    "checking": "পরীক্ষা হচ্ছে…",
+    "latest": "সর্বশেষ সংস্করণই ব্যবহৃত হচ্ছে।",
+    "updated": "আপডেট সংরক্ষিত হয়েছে। পরের বার খুললে কার্যকর হবে।",
+    "updateFailed": "আপডেট ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appName": "Tempo Buta",
+    "betaTag": "Beta",
+    "share": "Bagikan",
+    "shareCopied": "Tautan disalin",
+    "shareTitle": "Tempo Buta",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh berkas HTML-nya. Aplikasi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi lama.",
+    "pastUnavailable": "Periksa koneksi lalu buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuk.",
+    "download": "Unduh HTML offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali halaman ini dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka lagi.",
+    "downloadHelp": "Menyimpan versi saat ini sebagai file HTML offline. Ini tidak memperbarui aplikasi terinstal. Unduh ulang untuk versi yang lebih baru.",
+    "fixedVersion": "File HTML ini tidak memperbarui diri meski online. Unduh ulang untuk versi baru.",
+    "author": "TaiOne terdengar mirip dengan Taiwan. Kalau alat kecil ini terasa berguna, semoga kamu juga makin menyukai Taiwan.",
+    "allTools": "Semua alat",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Sudah versi terbaru.",
+    "updated": "Pembaruan disimpan dan akan aktif saat aplikasi dibuka lagi.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appName": "Nhịp Mù",
+    "betaTag": "Beta",
+    "share": "Chia sẻ",
+    "shareCopied": "Đã sao chép liên kết",
+    "shareTitle": "Nhịp Mù",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở một phiên bản cố định trong thẻ mới với cài đặt riêng, hoặc tải tệp HTML của nó. Ứng dụng hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ hơn.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Trợ giúp",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào Màn hình chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "allTools": "Tất cả công cụ",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "appName": "จับจังหวะหลับตา",
+    "betaTag": "Beta",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareTitle": "จับจังหวะหลับตา",
+    "shareText": "Offline blind-timing & rhythm party instrument.",
+    "shareManual": "Copy this link to share:",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "allTools": "เครื่องมือทั้งหมด",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+// Detailed Beta UI dictionary: full zh-TW and en; other locales fall back to en cleanly.
+const uiStrings = {
+  "en": {
+    "pageTitle": "Blind Tempo",
+    "pageDesc": "Offline blind-timing and silent-rhythm party instrument with thermal-tape millisecond error plots.",
+    "modeBlind": "Blind Stop",
+    "modeRelay": "Relay Split",
+    "modeBeat": "Blind Beat",
+    "modeAria": "Game mode",
+    "targetLabel": "Target",
+    "playersLabel": "Players",
+    "bpmLabel": "Tempo",
+    "roundsLabel": "Rounds",
+    "cueLabel": "4-Beat Cue",
+    "cueAudio": "Woodblock",
+    "cueVisual": "Silent Pulse",
+    "heartLabel": "Fake Heartbeat",
+    "heartOff": "Off",
+    "heartOn": "On",
+    "heartNote": "Unsteady audio pulse during blackout",
+    "playerPrefix": "P",
+    "playerNamePlaceholder": "Optional name (e.g. Alex)",
+    "playerNameLabel": "Player name",
+    "roundCount": "{n} recorded",
+    "eachTarget": "{s}s / leg",
+    "blackoutHintShort": "Visible for {s}s, then blackout",
+    "beatHintShort": "4 cues, then silent taps ({n} total)",
+    "startBlind": "Start Blind Run",
+    "startRelay": "Start Relay",
+    "startBeat": "Start 4-Beat Cue",
+    "spaceHint": "or press Space",
+    "cancel": "Cancel",
+    "tapStop": "Tap anywhere to stop",
+    "tapHandoff": "Tap to hand off · #{n}",
+    "tapFinal": "Final leg — tap to stop",
+    "tapBeat": "Tap on your beat",
+    "visiblePhase": "CALIBRATE",
+    "blackoutPhase": "BLIND",
+    "cuePhase": "CUE {b} / 4",
+    "silentPhase": "SILENT",
+    "nextPlayerHint": "Next: {p}",
+    "handoffFlash": "{p} locked · Pass to {next}",
+    "revealLabel": "Stopped at",
+    "errorLabel": "Error",
+    "perfectBadge": "DEAD-ON HIT",
+    "perfectRange": "Within ±0.050s",
+    "earlyTag": "early",
+    "lateTag": "late",
+    "exactTag": "exact",
+    "culpritTag": "TOP DRIFTER",
+    "sparkTag": "FIRST DRIFT",
+    "winnerTag": "CLOSEST",
+    "nextChallenger": "Next Player",
+    "viewTape": "View Tape ({n})",
+    "playAgain": "Run Again",
+    "clearRound": "Reset Round",
+    "tapeTitle": "TIMING RECEIPT",
+    "tapeSubBlind": "BLIND STOP · TARGET {s}s",
+    "tapeSubRelay": "RELAY SPLIT · {n}P · TARGET {s}s",
+    "tapeSubBeat": "BLIND BEAT · {bpm} BPM · {n} TAPS",
+    "tapeScaleTitle": "MILLISECOND ERROR TAPE",
+    "tapeTimelineTitle": "SPLIT TIMELINE (TARGET {s}s / LEG)",
+    "tapeBeatTitle": "BEAT GRID (EXPECTED {ms} ms / BEAT)",
+    "tapeSummaryTotal": "TOTAL",
+    "tapeSummaryDelta": "DELTA",
+    "tapeSummaryBest": "BEST",
+    "tapeSummaryWorst": "DRIFT",
+    "tapeLegendOk": "±50 ms hit zone",
+    "tapeLegendActual": "Actual tap",
+    "tapeLegendIdeal": "Target line",
+    "copySummary": "Copy Summary",
+    "copied": "Summary copied",
+    "manualCopy": "Select and copy summary:",
+    "copyClose": "Close",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "hapticsLabel": "Haptic feedback",
+    "soundLabel": "Synthesized audio",
+    "customTarget": "Custom",
+    "customSecLabel": "Custom seconds",
+    "secUnit": "s",
+    "msUnit": "ms",
+    "roundUnit": "{n}×",
+    "gapLabel": "gap {s}s",
+    "vsIdeal": "{d} vs grid",
+    "vsPrev": "{d} vs prev",
+    "summaryHeader": "Blind Tempo · {mode}",
+    "summaryBlindLine": "#{r} {name}: {t}s ({d}){flag}",
+    "summaryRelayLine": "Leg {i} {name}: {t}s ({d}){flag}",
+    "summaryBeatLine": "#{i} {name}: {d} (gap {g}){flag}",
+    "summaryFooter": "Offline timer & thermal-tape log",
+    "helpIntroTitle": "How to play",
+    "helpBlind": "Blind Stop: Watch the live clock for the first 3.0s (1.2s on 3s target), then the screen goes black. Tap anywhere or press Space at the exact target time. Toggle Fake Heartbeat for an unsteady distracting pulse.",
+    "helpRelay": "Relay Split: 2–8 players share one target total (default 15.00s). After the opening calibration window, hand the device down and tap blindly to pass the baton. The receipt exposes every leg’s split and who stole the most time.",
+    "helpBeat": "Blind Beat: Four woodblock clicks (or silent light pulses) set the tempo. Then it goes completely silent while players tap in turn. The tape plots both absolute drift and beat-to-beat gap so you can spot who actually dragged the room off beat.",
+    "helpPrivacy": "All timing uses your device’s monotonic clock. Zero uploads, zero ads, works completely offline.",
+    "settingsTitle": "Settings",
+    "installTitle": "Install & Offline"
+  },
+  "zh-TW": {
+    "pageTitle": "盲時紙帶",
+    "pageDesc": "零廣告純離線團康盲測計時器與節奏紙帶儀器，支援盲煞 10.00、接力湊秒、盲拍紙帶抓戰犯與熱感應毫秒誤差圖。",
+    "modeBlind": "盲煞 10.00",
+    "modeRelay": "接力湊秒",
+    "modeBeat": "盲拍紙帶",
+    "modeAria": "遊戲模式",
+    "targetLabel": "目標秒數",
+    "playersLabel": "人數",
+    "bpmLabel": "速度",
+    "roundsLabel": "輪數",
+    "cueLabel": "4 拍引導",
+    "cueAudio": "木魚敲拍",
+    "cueVisual": "無聲光點",
+    "heartLabel": "詐欺心跳鼓點",
+    "heartOff": "關閉",
+    "heartOn": "開啟",
+    "heartNote": "黑屏期間播放忽快忽慢的干擾脈衝",
+    "playerPrefix": "P",
+    "playerNamePlaceholder": "選填暱稱（例如 小明）",
+    "playerNameLabel": "玩家名稱",
+    "roundCount": "已記 {n} 筆",
+    "eachTarget": "均分 {s}s / 棒",
+    "blackoutHintShort": "明測 {s}s 後轉黑盲測",
+    "beatHintShort": "引導 4 拍後靜音連拍（共 {n} 拍）",
+    "startBlind": "開始盲煞",
+    "startRelay": "開始接力",
+    "startBeat": "開始 4 拍引導",
+    "spaceHint": "或按空白鍵",
+    "cancel": "放棄",
+    "tapStop": "拍螢幕任意位置停錶",
+    "tapHandoff": "拍螢幕交棒 · 第 {n} 棒",
+    "tapFinal": "最後一棒 — 拍螢幕停錶",
+    "tapBeat": "憑感覺在你的那拍輕點",
+    "visiblePhase": "明測校準",
+    "blackoutPhase": "黑屏盲測",
+    "cuePhase": "引導第 {b} / 4 拍",
+    "silentPhase": "靜音盲拍",
+    "nextPlayerHint": "輪到：{p}",
+    "handoffFlash": "{p} 已停 · 換 {next}",
+    "revealLabel": "停錶時間",
+    "errorLabel": "誤差",
+    "perfectBadge": "神準反殺",
+    "perfectRange": "落入 ±0.050s",
+    "earlyTag": "搶拍",
+    "lateTag": "偏慢",
+    "exactTag": "零誤差",
+    "culpritTag": "最大戰犯",
+    "sparkTag": "帶偏源頭",
+    "winnerTag": "最準",
+    "nextChallenger": "下一位挑戰",
+    "viewTape": "展開紙帶榜 ({n})",
+    "playAgain": "再玩一輪",
+    "clearRound": "重置本輪",
+    "tapeTitle": "盲時紙帶結算",
+    "tapeSubBlind": "盲煞模式 · 目標 {s}s",
+    "tapeSubRelay": "接力湊秒 · {n} 人 · 目標 {s}s",
+    "tapeSubBeat": "盲拍紙帶 · {bpm} BPM · 共 {n} 拍",
+    "tapeScaleTitle": "毫秒誤差紙帶刻度圖",
+    "tapeTimelineTitle": "各棒時間分配（理想均分 {s}s / 棒）",
+    "tapeBeatTitle": "節拍落點紙帶（預期間距 {ms} ms / 拍）",
+    "tapeSummaryTotal": "總時間",
+    "tapeSummaryDelta": "總誤差",
+    "tapeSummaryBest": "最準",
+    "tapeSummaryWorst": "戰犯",
+    "tapeLegendOk": "±50 ms 神準區",
+    "tapeLegendActual": "實際拍點",
+    "tapeLegendIdeal": "理想基準",
+    "copySummary": "複製成績摘要",
+    "copied": "已複製成績摘要",
+    "manualCopy": "請手動全選複製成績摘要：",
+    "copyClose": "關閉",
+    "soundOn": "音效開啟",
+    "soundOff": "音效靜音",
+    "hapticsLabel": "觸覺震動回饋",
+    "soundLabel": "WebAudio 合成音效",
+    "customTarget": "自訂",
+    "customSecLabel": "自訂秒數",
+    "secUnit": "s",
+    "msUnit": "ms",
+    "roundUnit": "{n} 輪",
+    "gapLabel": "間隔 {s}s",
+    "vsIdeal": "對基準 {d}",
+    "vsPrev": "對前棒 {d}",
+    "summaryHeader": "盲時紙帶｜{mode}",
+    "summaryBlindLine": "#{r} {name}：{t}s（{d}）{flag}",
+    "summaryRelayLine": "第 {i} 棒 {name}：{t}s（{d}）{flag}",
+    "summaryBeatLine": "#{i} {name}：{d}（拍距 {g}）{flag}",
+    "summaryFooter": "純離線毫秒計時與熱感應紙帶紀錄",
+    "helpIntroTitle": "三種模式玩法",
+    "helpBlind": "盲煞 10.00：開跑前 3.0 秒明測校準（3 秒目標自動縮短為 1.2 秒），隨後畫面轉黑進入盲測，在心中默數到目標秒數拍螢幕任意處或按空白鍵停錶。誤差 ±0.050s 內觸發「神準反殺」。可開啟「詐欺心跳鼓點」干擾節奏。",
+    "helpRelay": "接力湊秒：2～8 人共搶一個總目標（預設 15.00s），開跑後轉黑屏，大家輪流拍整面大螢幕交棒，最後一棒停錶揭曉總誤差與每一棒各自偷吃或拖慢幾秒。",
+    "helpBeat": "盲拍紙帶：先由木魚敲出 4 拍（可切換為完全靜音的視覺光點脈衝），第 5 拍起徹底靜音，眾人依序在自己那拍輕點螢幕。紙帶會同時列出「對理想基準誤差」與「相鄰拍距誤差」，一眼揪出真正帶偏全場的節奏戰犯。",
+    "helpPrivacy": "所有計時採用本機單調高精度時鐘（performance.now），零廣告、零上傳、斷網與單檔離線皆完整可用。",
+    "settingsTitle": "設定",
+    "installTitle": "安裝與離線"
+  }
+};
+
+function getUI(lang) {
+  const base = uiStrings.en;
+  const local = uiStrings[lang];
+  return local ? Object.assign({}, base, local) : base;
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const STORAGE_KEY = 'blind-tempo:prefs:v1';
+  const PERFECT_MS = 50;
+  const DEBOUNCE_MS = 110;
+  const VALID_MODES = ['blind', 'relay', 'beat'];
+  const VALID_BLIND_TARGETS = [3, 5, 10, 15];
+  const VALID_RELAY_TARGETS = [10, 15, 20, 30];
+  const VALID_BPMS = [80, 100, 120, 140];
+  const VALID_CUES = ['audio', 'visual'];
+  const VALID_ROUNDS = [1, 2];
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const DEFAULT_PREFS = {
+    lang: null,
+    mode: 'blind',
+    blindTarget: 10,
+    relayTarget: 15,
+    relayPlayers: 4,
+    bpm: 100,
+    beatPlayers: 4,
+    beatRounds: 1,
+    beatCue: 'audio',
+    fakeHeart: false,
+    sound: true,
+    haptics: true
+  };
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_PREFS);
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return Object.assign({}, DEFAULT_PREFS);
+      }
+      const p = Object.assign({}, DEFAULT_PREFS);
+      if (typeof parsed.lang === 'string' && Object.hasOwn(messages, parsed.lang)) p.lang = parsed.lang;
+      if (VALID_MODES.includes(parsed.mode)) p.mode = parsed.mode;
+      if (VALID_BLIND_TARGETS.includes(Number(parsed.blindTarget))) p.blindTarget = Number(parsed.blindTarget);
+      if (VALID_RELAY_TARGETS.includes(Number(parsed.relayTarget))) p.relayTarget = Number(parsed.relayTarget);
+      if (Number.isInteger(parsed.relayPlayers) && parsed.relayPlayers >= 2 && parsed.relayPlayers <= 8) p.relayPlayers = parsed.relayPlayers;
+      if (VALID_BPMS.includes(Number(parsed.bpm))) p.bpm = Number(parsed.bpm);
+      if (Number.isInteger(parsed.beatPlayers) && parsed.beatPlayers >= 2 && parsed.beatPlayers <= 8) p.beatPlayers = parsed.beatPlayers;
+      if (VALID_ROUNDS.includes(Number(parsed.beatRounds))) p.beatRounds = Number(parsed.beatRounds);
+      if (VALID_CUES.includes(parsed.beatCue)) p.beatCue = parsed.beatCue;
+      if (typeof parsed.fakeHeart === 'boolean') p.fakeHeart = parsed.fakeHeart;
+      if (typeof parsed.sound === 'boolean') p.sound = parsed.sound;
+      if (typeof parsed.haptics === 'boolean') p.haptics = parsed.haptics;
+      return p;
+    } catch {
+      return Object.assign({}, DEFAULT_PREFS);
+    }
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch { /* Private mode or quota full */ }
+  }
+
+  const prefs = loadPrefs();
+
+  // State machine
+  let lang = 'en';
+  let phase = 'ready'; // 'ready' | 'running-visible' | 'running-blackout' | 'running-cue' | 'running-silent' | 'reveal' | 'tape'
+  let blindRecords = []; // [{ index, name, targetMs, actualMs, deltaMs, perfect, fakeHeart }]
+  let lastBlindResult = null;
+  let lastRelayResult = null;
+  let lastBeatResult = null;
+  let lastSummaryText = '';
+
+  // Active run runtime
+  let runStart = 0;
+  let calibMs = 3000;
+  let lastTapAt = 0;
+  let relaySplits = [];
+  let beatStartAt = 0;
+  let beatIntervalMs = 600;
+  let beatTaps = [];
+  let rafId = null;
+  let heartbeatTimer = null;
+  let beatTimers = [];
+  let flashTimer = null;
+  let toastTimer = null;
+  let heartStep = 0;
+
+  // Exposed for site.js update guard
+  window.isSessionActive = () =>
+    phase === 'running-visible' || phase === 'running-blackout' ||
+    phase === 'running-cue' || phase === 'running-silent';
+
+  // DOM helpers
+  const $ = id => document.getElementById(id);
+  const dom = {
+    appTitle: $('appTitle'),
+    version: $('version'),
+    soundToggle: $('soundToggle'),
+    soundIconOn: $('soundIconOn'),
+    soundIconOff: $('soundIconOff'),
+    shareBtn: $('shareBtn'),
+    shareLabel: $('shareLabel'),
+    helpBtn: $('help'),
+    modeTabs: $('modeTabs'),
+    tabBlind: $('tabBlind'),
+    tabRelay: $('tabRelay'),
+    tabBeat: $('tabBeat'),
+    readyPanel: $('readyPanel'),
+    dialEyebrow: $('dialEyebrow'),
+    dialValue: $('dialValue'),
+    dialHint: $('dialHint'),
+    blindControls: $('blindControls'),
+    relayControls: $('relayControls'),
+    beatControls: $('beatControls'),
+    targetLabel: $('targetLabel'),
+    blindTargets: $('blindTargets'),
+    playerNameLabel: $('playerNameLabel'),
+    playerNameInput: $('playerNameInput'),
+    heartLabel: $('heartLabel'),
+    heartToggle: $('heartToggle'),
+    heartToggleText: $('heartToggleText'),
+    relayTargetLabel: $('relayTargetLabel'),
+    relayTargets: $('relayTargets'),
+    relayPlayersLabel: $('relayPlayersLabel'),
+    relayMinus: $('relayMinus'),
+    relayCount: $('relayCount'),
+    relayPlus: $('relayPlus'),
+    bpmLabel: $('bpmLabel'),
+    beatBpms: $('beatBpms'),
+    beatPlayersLabel: $('beatPlayersLabel'),
+    beatMinus: $('beatMinus'),
+    beatCount: $('beatCount'),
+    beatPlus: $('beatPlus'),
+    cueLabel: $('cueLabel'),
+    beatCues: $('beatCues'),
+    roundsLabel: $('roundsLabel'),
+    beatRounds: $('beatRounds'),
+    startBtn: $('startBtn'),
+    startBtnLabel: $('startBtnLabel'),
+    startBtnSub: $('startBtnSub'),
+    readyFoot: $('readyFoot'),
+    viewTapeReadyBtn: $('viewTapeReadyBtn'),
+    clearRoundReadyBtn: $('clearRoundReadyBtn'),
+    revealPanel: $('revealPanel'),
+    revealWho: $('revealWho'),
+    revealStamp: $('revealStamp'),
+    revealCaption: $('revealCaption'),
+    revealTime: $('revealTime'),
+    revealDelta: $('revealDelta'),
+    revealTag: $('revealTag'),
+    revealMiniTape: $('revealMiniTape'),
+    nextPlayerBtn: $('nextPlayerBtn'),
+    showTapeBtn: $('showTapeBtn'),
+    retryRoundBtn: $('retryRoundBtn'),
+    tapePanel: $('tapePanel'),
+    tapeTitle: $('tapeTitle'),
+    tapeTimestamp: $('tapeTimestamp'),
+    tapeSubtitle: $('tapeSubtitle'),
+    receiptKpis: $('receiptKpis'),
+    tapeChartTitle: $('tapeChartTitle'),
+    tapeSvgHost: $('tapeSvgHost'),
+    tapeLegend: $('tapeLegend'),
+    tapeList: $('tapeList'),
+    tapeVersion: $('tapeVersion'),
+    tapeAgainBtn: $('tapeAgainBtn'),
+    copySummaryBtn: $('copySummaryBtn'),
+    copySummaryLabel: $('copySummaryLabel'),
+    tapeShareBtn: $('tapeShareBtn'),
+    tapeShareLabel: $('tapeShareLabel'),
+    tapeAddPlayerBtn: $('tapeAddPlayerBtn'),
+    blindStage: $('blindStage'),
+    blindPulseRing: $('blindPulseRing'),
+    blindPhase: $('blindPhase'),
+    cancelRunBtn: $('cancelRunBtn'),
+    blindClock: $('blindClock'),
+    beatLampWrap: $('beatLampWrap'),
+    beatLamp: $('beatLamp'),
+    beatDots: $('beatDots'),
+    blindPrompt: $('blindPrompt'),
+    blindSub: $('blindSub'),
+    blindFlash: $('blindFlash'),
+    copyDialog: $('copyDialog'),
+    copyDialogTitle: $('copyDialogTitle'),
+    copyDialogHint: $('copyDialogHint'),
+    copyDialogText: $('copyDialogText'),
+    copyDialogDone: $('copyDialogDone'),
+    helpDialog: $('helpDialog'),
+    helpIntroTitle: $('helpIntroTitle'),
+    helpBlind: $('helpBlind'),
+    helpRelay: $('helpRelay'),
+    helpBeat: $('helpBeat'),
+    helpPrivacy: $('helpPrivacy'),
+    settingsTitle: $('settingsTitle'),
+    language: $('language'),
+    soundLabel: $('soundLabel'),
+    soundSettingBtn: $('soundSettingBtn'),
+    hapticsLabel: $('hapticsLabel'),
+    hapticsSettingBtn: $('hapticsSettingBtn'),
+    installTitle: $('installTitle'),
+    toast: $('toast')
+  };
+
+  // Language helpers
+  function fmt(tpl, vars) {
+    return String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => vars && vars[k] !== undefined ? String(vars[k]) : '');
+  }
+
+  function resolveInitialLanguage() {
+    try {
+      const qs = new URLSearchParams(location.search).get('lang');
+      const fromUrl = matchLanguage(qs);
+      if (fromUrl) return fromUrl;
+    } catch { /* ignore */ }
+    if (prefs.lang && Object.hasOwn(messages, prefs.lang)) return prefs.lang;
+    return detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function tr() {
+    return getUI(lang);
+  }
+
+  function sys() {
+    return messages[lang] || messages.en;
+  }
+
+  function applyLanguage() {
+    const s = sys();
+    const t = tr();
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = s.appName || t.pageTitle;
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', t.pageDesc);
+
+    dom.appTitle.textContent = s.appName || t.pageTitle;
+    if (typeof RELEASE === 'string') {
+      dom.version.textContent = RELEASE;
+      dom.tapeVersion.textContent = RELEASE;
+    }
+
+    for (const el of document.querySelectorAll('[data-text]')) {
+      const key = el.dataset.text;
+      if (s[key] !== undefined) el.textContent = s[key];
+    }
+
+    dom.helpBtn.setAttribute('aria-label', s.help);
+    const closeBtn = $('close');
+    if (closeBtn) closeBtn.setAttribute('aria-label', s.close);
+    const copyClose = $('copyDialogClose');
+    if (copyClose) copyClose.setAttribute('aria-label', s.close);
+    dom.shareBtn.setAttribute('aria-label', s.share);
+    dom.modeTabs.setAttribute('aria-label', t.modeAria);
+
+    dom.tabBlind.textContent = t.modeBlind;
+    dom.tabRelay.textContent = t.modeRelay;
+    dom.tabBeat.textContent = t.modeBeat;
+
+    dom.targetLabel.textContent = t.targetLabel;
+    dom.relayTargetLabel.textContent = t.targetLabel;
+    dom.playerNameLabel.textContent = t.playerNameLabel;
+    dom.playerNameInput.placeholder = t.playerNamePlaceholder;
+    dom.heartLabel.textContent = t.heartLabel;
+    dom.relayPlayersLabel.textContent = t.playersLabel;
+    dom.beatPlayersLabel.textContent = t.playersLabel;
+    dom.bpmLabel.textContent = t.bpmLabel;
+    dom.cueLabel.textContent = t.cueLabel;
+    dom.roundsLabel.textContent = t.roundsLabel;
+
+    dom.beatCues.querySelectorAll('[data-cue]').forEach(btn => {
+      btn.textContent = btn.dataset.cue === 'audio' ? t.cueAudio : t.cueVisual;
+    });
+    dom.beatRounds.querySelectorAll('[data-rounds]').forEach(btn => {
+      btn.textContent = fmt(t.roundUnit, { n: btn.dataset.rounds });
+    });
+
+    dom.startBtnSub.textContent = t.spaceHint;
+    dom.cancelRunBtn.textContent = t.cancel;
+    dom.copySummaryLabel.textContent = t.copySummary;
+    dom.helpIntroTitle.textContent = t.helpIntroTitle;
+    dom.helpBlind.textContent = t.helpBlind;
+    dom.helpRelay.textContent = t.helpRelay;
+    dom.helpBeat.textContent = t.helpBeat;
+    dom.helpPrivacy.textContent = t.helpPrivacy;
+    dom.settingsTitle.textContent = t.settingsTitle;
+    dom.soundLabel.textContent = t.soundLabel;
+    dom.hapticsLabel.textContent = t.hapticsLabel;
+    if (dom.installTitle) dom.installTitle.textContent = t.installTitle;
+    dom.copyDialogDone.textContent = t.copyClose;
+
+    const autoOpt = dom.language.querySelector('option[value="auto"]');
+    if (autoOpt) autoOpt.textContent = s.auto;
+    dom.language.value = prefs.lang || 'auto';
+
+    renderSoundControls();
+    renderReady();
+    if (phase === 'reveal' && lastBlindResult) renderReveal(lastBlindResult);
+    if (phase === 'tape') renderTape();
+  }
+
+  function initLanguageMenu() {
+    dom.language.replaceChildren();
+    const autoOpt = document.createElement('option');
+    autoOpt.value = 'auto';
+    autoOpt.textContent = sys().auto;
+    dom.language.append(autoOpt);
+    for (const [code, info] of Object.entries(messages)) {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = info.name;
+      dom.language.append(opt);
+    }
+    dom.language.addEventListener('change', () => {
+      const v = dom.language.value;
+      prefs.lang = v === 'auto' ? null : v;
+      savePrefs();
+      lang = prefs.lang || detectLanguage(navigator.languages, navigator.language);
+      applyLanguage();
+    });
+  }
+
+  // Synthesized WebAudio engine (zero external audio files)
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!prefs.sound) return null;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playWoodblock(accent) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const base = accent ? 980 : 760;
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.56, now + 0.045);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(accent ? 0.34 : 0.24, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  function playRelayTick() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.04);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.065);
+  }
+
+  function playHeartbeat(strong) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const thump = (offset, freqStart, freqEnd, vol) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freqStart, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, now + offset + 0.11);
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.linearRampToValueAtTime(vol, now + offset + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.18);
+    };
+    thump(0, strong ? 92 : 76, 38, strong ? 0.42 : 0.28);
+    if (Math.random() > 0.15) thump(0.16, 68, 34, 0.22);
+  }
+
+  function playPerfectChime() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [880, 1318.5].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + idx * 0.065;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.18, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    });
+  }
+
+  function playRevealClick() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.03);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.045);
+  }
+
+  function vibrate(pattern) {
+    if (!prefs.haptics) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch { /* unsupported */ }
+  }
+
+  // Toast
+  function showToast(msg) {
+    clearTimeout(toastTimer);
+    dom.toast.textContent = msg;
+    dom.toast.classList.add('show');
+    toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 1800);
+  }
+
+  // Timers cleanup
+  function clearRunTimers() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (heartbeatTimer !== null) {
+      clearTimeout(heartbeatTimer);
+      heartbeatTimer = null;
+    }
+    for (const id of beatTimers) clearTimeout(id);
+    beatTimers = [];
+    if (flashTimer !== null) {
+      clearTimeout(flashTimer);
+      flashTimer = null;
+    }
+    dom.blindPulseRing.classList.remove('pulse');
+    dom.beatLamp.classList.remove('lit', 'accent');
+    dom.blindFlash.textContent = '';
+  }
+
+  function setScreen(nextPhase) {
+    phase = nextPhase;
+    const inRun = window.isSessionActive();
+    dom.blindStage.hidden = !inRun;
+    dom.readyPanel.hidden = nextPhase !== 'ready';
+    dom.revealPanel.hidden = nextPhase !== 'reveal';
+    dom.tapePanel.hidden = nextPhase !== 'tape';
+    if (inRun) {
+      dom.blindStage.focus({ preventScroll: true });
+    }
+  }
+
+  function renderSoundControls() {
+    const t = tr();
+    dom.soundToggle.setAttribute('aria-pressed', String(prefs.sound));
+    dom.soundToggle.setAttribute('aria-label', prefs.sound ? t.soundOn : t.soundOff);
+    dom.soundIconOn.hidden = !prefs.sound;
+    dom.soundIconOff.hidden = prefs.sound;
+
+    dom.soundSettingBtn.setAttribute('aria-pressed', String(prefs.sound));
+    dom.soundSettingBtn.textContent = prefs.sound ? t.heartOn : t.heartOff;
+    dom.hapticsSettingBtn.setAttribute('aria-pressed', String(prefs.haptics));
+    dom.hapticsSettingBtn.textContent = prefs.haptics ? t.heartOn : t.heartOff;
+  }
+
+  function renderReady() {
+    const t = tr();
+    const mode = prefs.mode;
+    [dom.tabBlind, dom.tabRelay, dom.tabBeat].forEach(btn => {
+      btn.setAttribute('aria-selected', String(btn.dataset.mode === mode));
+    });
+    dom.blindControls.hidden = mode !== 'blind';
+    dom.relayControls.hidden = mode !== 'relay';
+    dom.beatControls.hidden = mode !== 'beat';
+
+    if (mode === 'blind') {
+      dom.dialEyebrow.textContent = t.modeBlind;
+      setDialValue(prefs.blindTarget.toFixed(2), t.secUnit);
+      const vis = prefs.blindTarget <= 3 ? 1.2 : 3.0;
+      dom.dialHint.textContent = fmt(t.blackoutHintShort, { s: vis.toFixed(1) });
+      dom.startBtnLabel.textContent = t.startBlind;
+      dom.blindTargets.querySelectorAll('[data-target]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.target) === prefs.blindTarget));
+      });
+      dom.heartToggle.setAttribute('aria-pressed', String(prefs.fakeHeart));
+      dom.heartToggleText.textContent = prefs.fakeHeart ? t.heartOn : t.heartOff;
+      dom.readyFoot.hidden = blindRecords.length === 0;
+      dom.viewTapeReadyBtn.textContent = fmt(t.viewTape, { n: blindRecords.length });
+      dom.clearRoundReadyBtn.textContent = t.clearRound;
+    } else if (mode === 'relay') {
+      dom.dialEyebrow.textContent = t.modeRelay;
+      setDialValue(prefs.relayTarget.toFixed(2), t.secUnit);
+      const perLeg = (prefs.relayTarget / prefs.relayPlayers).toFixed(2);
+      dom.dialHint.textContent = fmt(t.eachTarget, { s: perLeg });
+      dom.startBtnLabel.textContent = t.startRelay;
+      dom.relayTargets.querySelectorAll('[data-relay-target]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.relayTarget) === prefs.relayTarget));
+      });
+      dom.relayCount.textContent = String(prefs.relayPlayers);
+      dom.readyFoot.hidden = true;
+    } else {
+      dom.dialEyebrow.textContent = t.modeBeat;
+      setDialValue(String(prefs.bpm), 'BPM');
+      const total = prefs.beatPlayers * prefs.beatRounds;
+      dom.dialHint.textContent = fmt(t.beatHintShort, { n: total });
+      dom.startBtnLabel.textContent = t.startBeat;
+      dom.beatBpms.querySelectorAll('[data-bpm]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.bpm) === prefs.bpm));
+      });
+      dom.beatCount.textContent = String(prefs.beatPlayers);
+      dom.beatCues.querySelectorAll('[data-cue]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.cue === prefs.beatCue));
+      });
+      dom.beatRounds.querySelectorAll('[data-rounds]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.rounds) === prefs.beatRounds));
+      });
+      dom.readyFoot.hidden = true;
+    }
+  }
+
+  function setDialValue(mainText, unit) {
+    dom.dialValue.replaceChildren(document.createTextNode(mainText));
+    const u = document.createElement('span');
+    u.className = 'dial-unit';
+    u.textContent = unit;
+    dom.dialValue.append(u);
+  }
+
+  function formatDeltaMs(ms) {
+    const rounded = Math.round(ms);
+    if (rounded === 0) return '0 ms';
+    return (rounded > 0 ? '+' : '−') + Math.abs(rounded) + ' ms';
+  }
+
+  function formatDeltaSec(ms) {
+    const sec = Math.abs(ms) / 1000;
+    if (Math.abs(Math.round(ms)) === 0) return '0.000s';
+    return (ms > 0 ? '+' : '−') + sec.toFixed(3) + 's';
+  }
+
+  function deltaLabel(ms, t) {
+    const r = Math.round(ms);
+    if (Math.abs(r) === 0) return t.exactTag;
+    return r > 0 ? t.lateTag : t.earlyTag;
+  }
+
+  // Deceptive heartbeat scheduler during blackout
+  function scheduleFakeHeartbeat() {
+    if (!prefs.fakeHeart || phase !== 'running-blackout') return;
+    heartStep++;
+    // Oscillating erratic cadence between 420ms and 1120ms (54-142 BPM) with occasional fake hiccups
+    const wave = Math.sin(heartStep * 0.9) * 240;
+    const jitter = (Math.random() - 0.45) * 280;
+    const skip = Math.random() < 0.14 ? 260 : 0;
+    const nextMs = Math.max(380, Math.min(1250, 680 + wave + jitter + skip));
+    heartbeatTimer = setTimeout(() => {
+      if (phase !== 'running-blackout') return;
+      playHeartbeat(heartStep % 4 === 0);
+      dom.blindPulseRing.classList.remove('pulse');
+      // Force reflow cleanly for pulse animation restart
+      void dom.blindPulseRing.offsetWidth;
+      dom.blindPulseRing.classList.add('pulse');
+      scheduleFakeHeartbeat();
+    }, nextMs);
+  }
+
+  function flashMessage(text) {
+    clearTimeout(flashTimer);
+    dom.blindFlash.textContent = text;
+    flashTimer = setTimeout(() => {
+      dom.blindFlash.textContent = '';
+    }, 680);
+  }
+
+  // Start Run
+  function startRun() {
+    clearRunTimers();
+    ensureAudio();
+    const t = tr();
+    dom.beatLampWrap.hidden = true;
+    dom.blindClock.hidden = false;
+    dom.blindStage.classList.remove('is-blackout');
+    dom.blindSub.textContent = '';
+    lastTapAt = 0;
+
+    if (prefs.mode === 'blind') {
+      const targetMs = prefs.blindTarget * 1000;
+      calibMs = prefs.blindTarget <= 3 ? 1200 : 3000;
+      runStart = performance.now();
+      dom.blindPhase.textContent = t.visiblePhase;
+      dom.blindPrompt.textContent = t.tapStop;
+      const playerName = dom.playerNameInput.value.trim() || (t.playerPrefix + (blindRecords.length + 1));
+      dom.blindSub.textContent = playerName + ' · ' + prefs.blindTarget.toFixed(2) + 's';
+      setScreen('running-visible');
+      const tick = () => {
+        const elapsed = performance.now() - runStart;
+        if (elapsed >= calibMs && phase === 'running-visible') {
+          phase = 'running-blackout';
+          dom.blindStage.classList.add('is-blackout');
+          dom.blindPhase.textContent = t.blackoutPhase;
+          dom.blindClock.textContent = '';
+          heartStep = 0;
+          if (prefs.fakeHeart) scheduleFakeHeartbeat();
+          return;
+        }
+        dom.blindClock.textContent = (elapsed / 1000).toFixed(2);
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+      // Store current run metadata
+      lastBlindResult = { pendingName: playerName, targetMs };
+    } else if (prefs.mode === 'relay') {
+      const targetMs = prefs.relayTarget * 1000;
+      calibMs = prefs.relayTarget <= 10 ? 2000 : 3000;
+      runStart = performance.now();
+      relaySplits = [];
+      dom.blindPhase.textContent = t.visiblePhase;
+      dom.blindPrompt.textContent = fmt(t.tapHandoff, { n: 1 });
+      dom.blindSub.textContent = t.playerPrefix + '1 / ' + prefs.relayPlayers;
+      setScreen('running-visible');
+      const tick = () => {
+        const elapsed = performance.now() - runStart;
+        if (elapsed >= calibMs && phase === 'running-visible') {
+          phase = 'running-blackout';
+          dom.blindStage.classList.add('is-blackout');
+          dom.blindPhase.textContent = t.blackoutPhase;
+          dom.blindClock.textContent = '';
+          return;
+        }
+        dom.blindClock.textContent = (elapsed / 1000).toFixed(2);
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+      lastRelayResult = { pendingTargetMs: targetMs, pendingPlayers: prefs.relayPlayers };
+    } else {
+      // Blind Beat: 4 cue beats, then silent tapping
+      beatIntervalMs = 60000 / prefs.bpm;
+      beatTaps = [];
+      const totalTaps = prefs.beatPlayers * prefs.beatRounds;
+      const dots = dom.beatDots.querySelectorAll('.b-dot');
+      dots.forEach(d => d.classList.remove('done'));
+      dom.blindClock.hidden = true;
+      dom.beatLampWrap.hidden = false;
+      dom.blindStage.classList.add('is-blackout');
+      dom.blindPhase.textContent = fmt(t.cuePhase, { b: 1 });
+      dom.blindPrompt.textContent = prefs.beatCue === 'audio' ? t.cueAudio : t.cueVisual;
+      dom.blindSub.textContent = prefs.bpm + ' BPM · ' + totalTaps + ' taps';
+      setScreen('running-cue');
+
+      beatStartAt = performance.now() + 260;
+      for (let i = 0; i < 4; i++) {
+        const delay = Math.max(0, beatStartAt + i * beatIntervalMs - performance.now());
+        beatTimers.push(setTimeout(() => {
+          if (phase !== 'running-cue') return;
+          dom.blindPhase.textContent = fmt(t.cuePhase, { b: i + 1 });
+          dots[i].classList.add('done');
+          dom.beatLamp.classList.remove('lit', 'accent');
+          void dom.beatLamp.offsetWidth;
+          dom.beatLamp.classList.add(i === 0 ? 'accent' : 'lit');
+          beatTimers.push(setTimeout(() => dom.beatLamp.classList.remove('lit', 'accent'), Math.min(180, beatIntervalMs * 0.42)));
+          if (prefs.beatCue === 'audio') playWoodblock(i === 0);
+          else vibrate(i === 0 ? 35 : 18);
+        }, delay));
+      }
+      // Enter silent phase right after beat 4 concludes (midway before beat 5)
+      const silentDelay = Math.max(0, beatStartAt + 3.45 * beatIntervalMs - performance.now());
+      beatTimers.push(setTimeout(() => {
+        if (phase !== 'running-cue') return;
+        phase = 'running-silent';
+        dom.beatLampWrap.hidden = true;
+        dom.blindPhase.textContent = t.silentPhase;
+        dom.blindPrompt.textContent = t.tapBeat;
+        dom.blindSub.textContent = fmt(t.nextPlayerHint, { p: t.playerPrefix + '1' }) + ' · 1 / ' + totalTaps;
+      }, silentDelay));
+    }
+  }
+
+  function cancelRun() {
+    clearRunTimers();
+    dom.blindStage.classList.remove('is-blackout');
+    dom.blindClock.hidden = false;
+    dom.beatLampWrap.hidden = true;
+    setScreen('ready');
+    renderReady();
+  }
+
+  // Handle tap during run
+  function handleRunTap(now) {
+    if (!window.isSessionActive()) return;
+    const t = tr();
+
+    if (prefs.mode === 'blind') {
+      // Allow stopping anytime after 250ms guard
+      const actualMs = now - runStart;
+      if (actualMs < 250) return;
+      clearRunTimers();
+      dom.blindStage.classList.remove('is-blackout');
+      const targetMs = lastBlindResult.targetMs;
+      const deltaMs = actualMs - targetMs;
+      const perfect = Math.abs(deltaMs) <= PERFECT_MS;
+      const rec = {
+        index: blindRecords.length + 1,
+        name: lastBlindResult.pendingName,
+        targetMs,
+        actualMs,
+        deltaMs,
+        perfect,
+        fakeHeart: prefs.fakeHeart
+      };
+      blindRecords.push(rec);
+      lastBlindResult = rec;
+      if (perfect) {
+        playPerfectChime();
+        vibrate([25, 45, 25]);
+      } else {
+        playRevealClick();
+        vibrate(22);
+      }
+      dom.playerNameInput.value = '';
+      setScreen('reveal');
+      renderReveal(rec);
+    } else if (prefs.mode === 'relay') {
+      if (now - runStart < 200) return;
+      if (lastTapAt && now - lastTapAt < DEBOUNCE_MS) return;
+      const prevAt = relaySplits.length === 0 ? runStart : relaySplits[relaySplits.length - 1].at;
+      const legMs = now - prevAt;
+      const legNum = relaySplits.length + 1;
+      const totalPlayers = lastRelayResult.pendingPlayers;
+      relaySplits.push({
+        leg: legNum,
+        name: t.playerPrefix + legNum,
+        at: now,
+        legMs
+      });
+      lastTapAt = now;
+
+      if (legNum < totalPlayers) {
+        playRelayTick();
+        vibrate(18);
+        const nextNum = legNum + 1;
+        dom.blindPrompt.textContent = nextNum === totalPlayers ? t.tapFinal : fmt(t.tapHandoff, { n: nextNum });
+        dom.blindSub.textContent = t.playerPrefix + nextNum + ' / ' + totalPlayers;
+        flashMessage(fmt(t.handoffFlash, { p: t.playerPrefix + legNum, next: t.playerPrefix + nextNum }));
+      } else {
+        clearRunTimers();
+        dom.blindStage.classList.remove('is-blackout');
+        const totalMs = now - runStart;
+        const targetMs = lastRelayResult.pendingTargetMs;
+        const idealLegMs = targetMs / totalPlayers;
+        const legs = relaySplits.map(sp => ({
+          leg: sp.leg,
+          name: sp.name,
+          legMs: sp.legMs,
+          deltaMs: sp.legMs - idealLegMs,
+          perfect: Math.abs(sp.legMs - idealLegMs) <= PERFECT_MS
+        }));
+        const totalDeltaMs = totalMs - targetMs;
+        const perfect = Math.abs(totalDeltaMs) <= PERFECT_MS;
+        lastRelayResult = { targetMs, totalMs, totalDeltaMs, players: totalPlayers, idealLegMs, legs, perfect, ts: Date.now() };
+        if (perfect) {
+          playPerfectChime();
+          vibrate([25, 45, 25]);
+        } else {
+          playRevealClick();
+          vibrate(28);
+        }
+        setScreen('tape');
+        renderTape();
+      }
+    } else {
+      // Blind Beat: allow tapping starting right after cue beat 4 starts (+ 0.35 interval)
+      const earliest = beatStartAt + 3.3 * beatIntervalMs;
+      if (now < earliest) return;
+      if (lastTapAt && now - lastTapAt < DEBOUNCE_MS) return;
+      lastTapAt = now;
+
+      const idx = beatTaps.length;
+      const totalTaps = prefs.beatPlayers * prefs.beatRounds;
+      const idealAt = beatStartAt + (4 + idx) * beatIntervalMs;
+      const prevAt = idx === 0 ? beatStartAt + 3 * beatIntervalMs : beatTaps[idx - 1].at;
+      const gapMs = now - prevAt;
+      const playerIdx = (idx % prefs.beatPlayers) + 1;
+      beatTaps.push({
+        tap: idx + 1,
+        name: t.playerPrefix + playerIdx,
+        at: now,
+        idealAt,
+        absDeltaMs: now - idealAt,
+        gapMs,
+        gapDeltaMs: gapMs - beatIntervalMs,
+        perfect: Math.abs(now - idealAt) <= PERFECT_MS
+      });
+
+      if (idx + 1 < totalTaps) {
+        if (prefs.beatCue === 'audio') playRelayTick();
+        else vibrate(14);
+        const nextPlayer = ((idx + 1) % prefs.beatPlayers) + 1;
+        dom.blindSub.textContent = fmt(t.nextPlayerHint, { p: t.playerPrefix + nextPlayer }) + ' · ' + (idx + 2) + ' / ' + totalTaps;
+      } else {
+        clearRunTimers();
+        dom.blindStage.classList.remove('is-blackout');
+        dom.beatLampWrap.hidden = true;
+        dom.blindClock.hidden = false;
+        // Identify top drifter (largest absolute drift) & first drift spark (first |gapDelta| > 80ms, else largest)
+        let worstIdx = 0;
+        let sparkIdx = -1;
+        let maxGapIdx = 0;
+        for (let i = 0; i < beatTaps.length; i++) {
+          if (Math.abs(beatTaps[i].absDeltaMs) > Math.abs(beatTaps[worstIdx].absDeltaMs)) worstIdx = i;
+          if (Math.abs(beatTaps[i].gapDeltaMs) > Math.abs(beatTaps[maxGapIdx].gapDeltaMs)) maxGapIdx = i;
+          if (sparkIdx === -1 && Math.abs(beatTaps[i].gapDeltaMs) > 80) sparkIdx = i;
+        }
+        if (sparkIdx === -1) sparkIdx = maxGapIdx;
+        lastBeatResult = {
+          bpm: prefs.bpm,
+          intervalMs: beatIntervalMs,
+          players: prefs.beatPlayers,
+          rounds: prefs.beatRounds,
+          cue: prefs.beatCue,
+          taps: beatTaps.slice(),
+          worstIdx,
+          sparkIdx,
+          ts: Date.now()
+        };
+        playRevealClick();
+        vibrate(28);
+        setScreen('tape');
+        renderTape();
+      }
+    }
+  }
+
+  // SVG factory helper
+  function svgEl(tag, attrs, text) {
+    const node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  // Single horizontal millisecond error scale SVG (for Reveal card & Blind Stop tape)
+  function buildErrorTapeSvg(items, opts) {
+    const compact = Boolean(opts && opts.compact);
+    const W = 520;
+    const padX = 42;
+    const plotW = W - padX * 2;
+    const maxAbsRaw = Math.max(500, ...items.map(it => Math.abs(it.deltaMs) * 1.15));
+    const maxAbs = Math.ceil(maxAbsRaw / 100) * 100;
+    const rowH = compact ? 30 : 28;
+    const topPad = 24;
+    const botPad = 24;
+    const H = topPad + Math.max(1, items.length) * rowH + botPad;
+    const midX = padX + plotW / 2;
+    const xOf = ms => midX + (Math.max(-maxAbs, Math.min(maxAbs, ms)) / maxAbs) * (plotW / 2);
+
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Millisecond error scale' });
+
+    // ±50ms dead-on zone
+    const okLeft = xOf(-PERFECT_MS);
+    const okRight = xOf(PERFECT_MS);
+    svg.append(svgEl('rect', {
+      x: okLeft, y: topPad - 6, width: Math.max(2, okRight - okLeft), height: H - topPad - botPad + 12,
+      fill: '#e7f2ed', stroke: '#1b5e46', 'stroke-width': 0.8, 'stroke-dasharray': '2,2'
+    }));
+
+    // Axis ticks
+    [-maxAbs, -maxAbs / 2, 0, maxAbs / 2, maxAbs].forEach(val => {
+      const x = xOf(val);
+      const isZero = val === 0;
+      svg.append(svgEl('line', {
+        x1: x, y1: topPad - 8, x2: x, y2: H - botPad + 8,
+        stroke: isZero ? '#c83b1e' : '#d4cdc0',
+        'stroke-width': isZero ? 1.8 : 1,
+        'stroke-dasharray': isZero ? '' : '2,3'
+      }));
+      const lbl = val === 0 ? '0' : (val > 0 ? '+' : '−') + Math.round(Math.abs(val)) + (Math.abs(val) === maxAbs ? 'ms' : '');
+      svg.append(svgEl('text', {
+        x, y: 12, 'text-anchor': 'middle', 'font-size': 10,
+        'font-family': 'ui-monospace, Menlo, monospace',
+        fill: isZero ? '#c83b1e' : '#5b554c', 'font-weight': isZero ? 700 : 400
+      }, lbl));
+    });
+
+    items.forEach((it, idx) => {
+      const cy = topPad + idx * rowH + rowH / 2;
+      svg.append(svgEl('line', {
+        x1: padX, y1: cy, x2: W - padX, y2: cy,
+        stroke: '#e6dfd3', 'stroke-width': 1
+      }));
+      const x = xOf(it.deltaMs);
+      const color = it.perfect ? '#1b5e46' : (it.isWorst ? '#c83b1e' : '#181715');
+      // Connector stem from 0 line to tap point
+      svg.append(svgEl('line', {
+        x1: midX, y1: cy, x2: x, y2: cy,
+        stroke: color, 'stroke-width': 2.5, opacity: 0.78
+      }));
+      svg.append(svgEl('circle', {
+        cx: x, cy, r: compact ? 5.5 : 5, fill: color
+      }));
+      if (!compact) {
+        const shortName = String(it.name || '').slice(0, 7);
+        svg.append(svgEl('text', {
+          x: 4, y: cy + 4, 'font-size': 10, 'font-family': 'sans-serif',
+          fill: '#181715', 'font-weight': it.isWorst || it.perfect ? 700 : 500
+        }, shortName));
+        svg.append(svgEl('text', {
+          x: W - 4, y: cy + 4, 'text-anchor': 'end', 'font-size': 9.5,
+          'font-family': 'ui-monospace, Menlo, monospace', fill: color, 'font-weight': 700
+        }, formatDeltaMs(it.deltaMs)));
+      }
+    });
+
+    // Bottom zero marker triangle
+    svg.append(svgEl('polygon', {
+      points: `${midX},${H - botPad + 8} ${midX - 4},${H - botPad + 15} ${midX + 4},${H - botPad + 15}`,
+      fill: '#c83b1e'
+    }));
+
+    return svg;
+  }
+
+  // Relay stacked timeline + per-leg deviation bars
+  function buildRelaySvg(res) {
+    const W = 520;
+    const padX = 16;
+    const barW = W - padX * 2;
+    const scaleMax = Math.max(res.targetMs, res.totalMs) * 1.06;
+    const xOf = ms => padX + (ms / scaleMax) * barW;
+
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} 142`, role: 'img', 'aria-label': 'Relay split timeline' });
+    const palette = ['#181715', '#4c473f', '#787166', '#a49c8f'];
+
+    // Ideal total reference line
+    const targetX = xOf(res.targetMs);
+    svg.append(svgEl('line', {
+      x1: targetX, y1: 12, x2: targetX, y2: 64,
+      stroke: '#c83b1e', 'stroke-width': 2, 'stroke-dasharray': '4,3'
+    }));
+    svg.append(svgEl('text', {
+      x: targetX, y: 9, 'text-anchor': 'middle', 'font-size': 9.5,
+      'font-family': 'ui-monospace, Menlo, monospace', fill: '#c83b1e', 'font-weight': 700
+    }, (res.targetMs / 1000).toFixed(2) + 's'));
+
+    // Stacked actual legs
+    let cursor = 0;
+    let worstIdx = 0;
+    res.legs.forEach((l, i) => {
+      if (Math.abs(l.deltaMs) > Math.abs(res.legs[worstIdx].deltaMs)) worstIdx = i;
+    });
+
+    res.legs.forEach((l, i) => {
+      const x1 = xOf(cursor);
+      const x2 = xOf(cursor + l.legMs);
+      const w = Math.max(2, x2 - x1 - 1.5);
+      const isWorst = i === worstIdx;
+      svg.append(svgEl('rect', {
+        x: x1, y: 20, width: w, height: 32, rx: 3,
+        fill: isWorst ? '#c83b1e' : (l.perfect ? '#1b5e46' : palette[i % palette.length])
+      }));
+      if (w >= 26) {
+        svg.append(svgEl('text', {
+          x: x1 + w / 2, y: 40, 'text-anchor': 'middle', 'font-size': 10,
+          'font-family': 'ui-monospace, Menlo, monospace', fill: '#fdfcf8', 'font-weight': 700
+        }, l.name));
+      }
+      // Ideal split tick below bar
+      const idealTickX = xOf(res.idealLegMs * (i + 1));
+      svg.append(svgEl('line', {
+        x1: idealTickX, y1: 54, x2: idealTickX, y2: 61,
+        stroke: '#9f9789', 'stroke-width': 1
+      }));
+      cursor += l.legMs;
+    });
+
+    // Lower track: per-leg deviation bars centered on 0
+    const midY = 104;
+    const maxDelta = Math.max(500, ...res.legs.map(l => Math.abs(l.deltaMs) * 1.15));
+    const colW = barW / res.legs.length;
+    svg.append(svgEl('line', {
+      x1: padX, y1: midY, x2: W - padX, y2: midY,
+      stroke: '#c83b1e', 'stroke-width': 1.2
+    }));
+
+    res.legs.forEach((l, i) => {
+      const cx = padX + colW * (i + 0.5);
+      const barH = (Math.abs(l.deltaMs) / maxDelta) * 28;
+      const y = l.deltaMs >= 0 ? midY : midY - barH;
+      const fill = i === worstIdx ? '#c83b1e' : (l.perfect ? '#1b5e46' : '#3a3630');
+      svg.append(svgEl('rect', {
+        x: cx - Math.min(20, colW * 0.34), y, width: Math.min(40, colW * 0.68),
+        height: Math.max(2, barH), rx: 2, fill
+      }));
+      svg.append(svgEl('text', {
+        x: cx, y: 136, 'text-anchor': 'middle', 'font-size': 9.5,
+        'font-family': 'ui-monospace, Menlo, monospace', fill: '#5b554c', 'font-weight': 700
+      }, l.name));
+    });
+
+    return svg;
+  }
+
+  // Beat grid paper-tape SVG (horizontal ideal grid vs actual tap dots)
+  function buildBeatGridSvg(res) {
+    const W = 520;
+    const padX = 36;
+    const total = res.taps.length;
+    const maxSpan = res.intervalMs * (total + 0.6);
+    const minT = res.taps[0].idealAt - res.intervalMs * 0.65;
+    const spanMs = Math.max(maxSpan, (res.taps[total - 1].at - minT) + res.intervalMs * 0.45);
+    const xOf = ms => padX + ((ms - minT) / spanMs) * (W - padX * 2);
+
+    const H = 108;
+    const gridY = 54;
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Blind beat timing grid' });
+
+    // Tape guide line
+    svg.append(svgEl('line', {
+      x1: padX - 8, y1: gridY, x2: W - padX + 8, y2: gridY,
+      stroke: '#d4cdc0', 'stroke-width': 1.5
+    }));
+
+    // Ideal vertical grid ticks
+    res.taps.forEach((tap, i) => {
+      const ix = xOf(tap.idealAt);
+      const ax = xOf(tap.at);
+      const isWorst = i === res.worstIdx;
+      const isSpark = i === res.sparkIdx;
+      const dotColor = isWorst ? '#c83b1e' : (tap.perfect ? '#1b5e46' : (isSpark ? '#945608' : '#181715'));
+
+      svg.append(svgEl('line', {
+        x1: ix, y1: 24, x2: ix, y2: 84,
+        stroke: '#c83b1e', 'stroke-width': 1.2, 'stroke-dasharray': '3,3', opacity: 0.7
+      }));
+      svg.append(svgEl('text', {
+        x: ix, y: 15, 'text-anchor': 'middle', 'font-size': 9,
+        'font-family': 'ui-monospace, Menlo, monospace', fill: '#5b554c'
+      }, '#' + tap.tap));
+
+      // Error bridge line
+      svg.append(svgEl('line', {
+        x1: ix, y1: gridY, x2: ax, y2: gridY,
+        stroke: dotColor, 'stroke-width': 3
+      }));
+      // Actual tap marker
+      svg.append(svgEl('circle', {
+        cx: ax, cy: gridY, r: isWorst ? 6.5 : 5, fill: dotColor
+      }));
+      svg.append(svgEl('text', {
+        x: ax, y: i % 2 === 0 ? 96 : 85, 'text-anchor': 'middle', 'font-size': 8.5,
+        'font-family': 'ui-monospace, Menlo, monospace', fill: dotColor, 'font-weight': 700
+      }, tap.name + ' ' + formatDeltaMs(tap.absDeltaMs)));
+    });
+
+    return svg;
+  }
+
+  // Render Single Reveal Card (Blind Stop)
+  function renderReveal(rec) {
+    const t = tr();
+    dom.revealWho.textContent = rec.name;
+    dom.revealStamp.hidden = !rec.perfect;
+    dom.revealStamp.textContent = t.perfectBadge;
+    dom.revealCaption.textContent = t.revealLabel;
+
+    dom.revealTime.replaceChildren(document.createTextNode((rec.actualMs / 1000).toFixed(3)));
+    const u = document.createElement('span');
+    u.className = 'dial-unit';
+    u.textContent = t.secUnit;
+    dom.revealTime.append(u);
+
+    dom.revealDelta.textContent = formatDeltaMs(rec.deltaMs) + ' (' + formatDeltaSec(rec.deltaMs) + ')';
+    dom.revealTag.textContent = rec.perfect ? t.perfectRange : deltaLabel(rec.deltaMs, t);
+    dom.revealTag.className = 'reveal-tag ' + (rec.perfect ? 'is-perfect' : (rec.deltaMs > 0 ? 'is-late' : 'is-early'));
+
+    dom.revealMiniTape.replaceChildren(buildErrorTapeSvg([rec], { compact: true }));
+    dom.nextPlayerBtn.textContent = t.nextChallenger;
+    dom.showTapeBtn.textContent = fmt(t.viewTape, { n: blindRecords.length });
+    dom.retryRoundBtn.textContent = t.clearRound;
+  }
+
+  function addKpi(label, val, toneClass) {
+    const cell = document.createElement('div');
+    cell.className = 'kpi-cell';
+    const l = document.createElement('span');
+    l.className = 'kpi-label';
+    l.textContent = label;
+    const v = document.createElement('span');
+    v.className = 'kpi-val' + (toneClass ? ' ' + toneClass : '');
+    v.textContent = val;
+    cell.append(l, v);
+    dom.receiptKpis.append(cell);
+  }
+
+  function addLegend(swatchCls, text) {
+    const item = document.createElement('span');
+    item.className = 'legend-item';
+    const sw = document.createElement('span');
+    sw.className = 'swatch ' + swatchCls;
+    item.append(sw, document.createTextNode(text));
+    dom.tapeLegend.append(item);
+  }
+
+  function addReceiptRow(rankText, nameText, sublineText, badgeList, primaryText, deltaText, deltaTone) {
+    const li = document.createElement('li');
+    li.className = 'receipt-row';
+    const rk = document.createElement('span');
+    rk.className = 'receipt-rank';
+    rk.textContent = rankText;
+
+    const nc = document.createElement('div');
+    nc.className = 'receipt-name-col';
+    const nl = document.createElement('div');
+    nl.className = 'receipt-name-line';
+    const nm = document.createElement('span');
+    nm.className = 'receipt-name';
+    nm.textContent = nameText;
+    nl.append(nm);
+    for (const b of badgeList) {
+      const sp = document.createElement('span');
+      sp.className = 'receipt-badge ' + b.cls;
+      sp.textContent = b.label;
+      nl.append(sp);
+    }
+    nc.append(nl);
+    if (sublineText) {
+      const sl = document.createElement('span');
+      sl.className = 'receipt-subline';
+      sl.textContent = sublineText;
+      nc.append(sl);
+    }
+
+    const vc = document.createElement('div');
+    vc.className = 'receipt-val-col';
+    const pv = document.createElement('span');
+    pv.className = 'receipt-primary-val';
+    pv.textContent = primaryText;
+    const dv = document.createElement('span');
+    dv.className = 'receipt-delta-val' + (deltaTone ? ' ' + deltaTone : '');
+    dv.textContent = deltaText;
+    vc.append(pv, dv);
+
+    li.append(rk, nc, vc);
+    dom.tapeList.append(li);
+  }
+
+  function renderTape() {
+    const t = tr();
+    dom.tapeTitle.textContent = t.tapeTitle;
+    const now = new Date();
+    dom.tapeTimestamp.textContent = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') +
+      ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    dom.receiptKpis.replaceChildren();
+    dom.tapeSvgHost.replaceChildren();
+    dom.tapeLegend.replaceChildren();
+    dom.tapeList.replaceChildren();
+    dom.tapeAgainBtn.textContent = t.playAgain;
+    dom.copySummaryLabel.textContent = t.copySummary;
+    dom.tapeAddPlayerBtn.hidden = prefs.mode !== 'blind';
+    dom.tapeAddPlayerBtn.textContent = t.nextChallenger;
+
+    if (prefs.mode === 'blind' && blindRecords.length > 0) {
+      const sorted = blindRecords.slice().sort((a, b) => Math.abs(a.deltaMs) - Math.abs(b.deltaMs));
+      const best = sorted[0];
+      const worst = sorted[sorted.length - 1];
+      const targetSec = (best.targetMs / 1000).toFixed(2);
+      dom.tapeSubtitle.textContent = fmt(t.tapeSubBlind, { s: targetSec });
+
+      addKpi(t.playersLabel, String(blindRecords.length), '');
+      addKpi(t.tapeSummaryBest, best.name + ' ' + formatDeltaMs(best.deltaMs), 'is-ok');
+      addKpi(t.tapeSummaryWorst, worst.name + ' ' + formatDeltaMs(worst.deltaMs), sorted.length > 1 ? 'is-accent' : '');
+      addKpi(t.perfectBadge, String(blindRecords.filter(r => r.perfect).length), 'is-ok');
+
+      dom.tapeChartTitle.textContent = t.tapeScaleTitle;
+      const chartItems = sorted.map((r, i) => Object.assign({}, r, { isWorst: sorted.length > 1 && i === sorted.length - 1 }));
+      dom.tapeSvgHost.append(buildErrorTapeSvg(chartItems, { compact: false }));
+      addLegend('ok', t.tapeLegendOk);
+      addLegend('ideal', t.tapeLegendIdeal);
+      addLegend('dot', t.tapeLegendActual);
+
+      const lines = [fmt(t.summaryHeader, { mode: t.modeBlind }) + ' · ' + targetSec + 's'];
+      sorted.forEach((r, idx) => {
+        const badges = [];
+        if (r.perfect) badges.push({ cls: 'perfect', label: t.perfectBadge });
+        else if (idx === 0) badges.push({ cls: 'best', label: t.winnerTag });
+        if (sorted.length > 1 && idx === sorted.length - 1) badges.push({ cls: 'culprit', label: t.culpritTag });
+        addReceiptRow(
+          '#' + (idx + 1),
+          r.name,
+          r.fakeHeart ? t.heartLabel + ' · ' + deltaLabel(r.deltaMs, t) : deltaLabel(r.deltaMs, t),
+          badges,
+          (r.actualMs / 1000).toFixed(3) + 's',
+          formatDeltaMs(r.deltaMs),
+          r.perfect ? 'is-ok' : (sorted.length > 1 && idx === sorted.length - 1 ? 'is-accent' : '')
+        );
+        lines.push(fmt(t.summaryBlindLine, {
+          r: idx + 1, name: r.name, t: (r.actualMs / 1000).toFixed(3), d: formatDeltaMs(r.deltaMs),
+          flag: r.perfect ? ' [' + t.perfectBadge + ']' : (sorted.length > 1 && idx === sorted.length - 1 ? ' [' + t.culpritTag + ']' : '')
+        }));
+      });
+      lines.push(t.summaryFooter);
+      lastSummaryText = lines.join('\n');
+    } else if (prefs.mode === 'relay' && lastRelayResult) {
+      const res = lastRelayResult;
+      const targetSec = (res.targetMs / 1000).toFixed(2);
+      const idealSec = (res.idealLegMs / 1000).toFixed(2);
+      dom.tapeSubtitle.textContent = fmt(t.tapeSubRelay, { n: res.players, s: targetSec });
+
+      let worstIdx = 0;
+      let bestIdx = 0;
+      res.legs.forEach((l, i) => {
+        if (Math.abs(l.deltaMs) > Math.abs(res.legs[worstIdx].deltaMs)) worstIdx = i;
+        if (Math.abs(l.deltaMs) < Math.abs(res.legs[bestIdx].deltaMs)) bestIdx = i;
+      });
+
+      addKpi(t.tapeSummaryTotal, (res.totalMs / 1000).toFixed(3) + 's', '');
+      addKpi(t.tapeSummaryDelta, formatDeltaMs(res.totalDeltaMs), res.perfect ? 'is-ok' : 'is-accent');
+      addKpi(t.tapeSummaryBest, res.legs[bestIdx].name, 'is-ok');
+      addKpi(t.tapeSummaryWorst, res.legs[worstIdx].name, 'is-accent');
+
+      dom.tapeChartTitle.textContent = fmt(t.tapeTimelineTitle, { s: idealSec });
+      dom.tapeSvgHost.append(buildRelaySvg(res));
+      addLegend('ideal', t.tapeLegendIdeal + ' (' + targetSec + 's)');
+      addLegend('ok', t.tapeLegendOk);
+
+      const lines = [
+        fmt(t.summaryHeader, { mode: t.modeRelay }) + ' · ' + targetSec + 's',
+        t.tapeSummaryTotal + ': ' + (res.totalMs / 1000).toFixed(3) + 's (' + formatDeltaMs(res.totalDeltaMs) + ')'
+      ];
+      res.legs.forEach((l, i) => {
+        const badges = [];
+        if (l.perfect) badges.push({ cls: 'perfect', label: t.perfectBadge });
+        else if (i === bestIdx) badges.push({ cls: 'best', label: t.winnerTag });
+        if (i === worstIdx && !l.perfect) badges.push({ cls: 'culprit', label: t.culpritTag });
+        addReceiptRow(
+          'L' + l.leg,
+          l.name,
+          deltaLabel(l.deltaMs, t) + ' · ' + idealSec + 's',
+          badges,
+          (l.legMs / 1000).toFixed(3) + 's',
+          formatDeltaMs(l.deltaMs),
+          l.perfect ? 'is-ok' : (i === worstIdx ? 'is-accent' : '')
+        );
+        lines.push(fmt(t.summaryRelayLine, {
+          i: l.leg, name: l.name, t: (l.legMs / 1000).toFixed(3), d: formatDeltaMs(l.deltaMs),
+          flag: i === worstIdx && !l.perfect ? ' [' + t.culpritTag + ']' : (l.perfect ? ' [' + t.perfectBadge + ']' : '')
+        }));
+      });
+      lines.push(t.summaryFooter);
+      lastSummaryText = lines.join('\n');
+    } else if (prefs.mode === 'beat' && lastBeatResult) {
+      const res = lastBeatResult;
+      dom.tapeSubtitle.textContent = fmt(t.tapeSubBeat, { bpm: res.bpm, n: res.taps.length });
+      const worst = res.taps[res.worstIdx];
+      const spark = res.taps[res.sparkIdx];
+      const avgAbs = Math.round(res.taps.reduce((acc, x) => acc + Math.abs(x.absDeltaMs), 0) / res.taps.length);
+
+      addKpi(t.bpmLabel, res.bpm + ' BPM', '');
+      addKpi('AVG |Δ|', avgAbs + ' ms', avgAbs <= PERFECT_MS ? 'is-ok' : '');
+      addKpi(t.sparkTag, spark.name, 'is-accent');
+      addKpi(t.tapeSummaryWorst, worst.name, 'is-accent');
+
+      dom.tapeChartTitle.textContent = fmt(t.tapeBeatTitle, { ms: Math.round(res.intervalMs) });
+      dom.tapeSvgHost.append(buildBeatGridSvg(res));
+      addLegend('ideal', t.tapeLegendIdeal);
+      addLegend('ok', t.tapeLegendOk);
+      addLegend('dot', t.tapeLegendActual);
+
+      const lines = [fmt(t.summaryHeader, { mode: t.modeBeat }) + ' · ' + res.bpm + ' BPM'];
+      res.taps.forEach((tap, i) => {
+        const badges = [];
+        if (tap.perfect) badges.push({ cls: 'perfect', label: t.perfectBadge });
+        if (i === res.sparkIdx) badges.push({ cls: 'spark', label: t.sparkTag });
+        if (i === res.worstIdx && !tap.perfect) badges.push({ cls: 'culprit', label: t.culpritTag });
+        const gapSec = (tap.gapMs / 1000).toFixed(2) + 's';
+        addReceiptRow(
+          '#' + tap.tap,
+          tap.name,
+          fmt(t.gapLabel, { s: (tap.gapMs / 1000).toFixed(2) }) + ' · ' + fmt(t.vsPrev, { d: formatDeltaMs(tap.gapDeltaMs) }),
+          badges,
+          formatDeltaMs(tap.absDeltaMs),
+          deltaLabel(tap.absDeltaMs, t),
+          tap.perfect ? 'is-ok' : (i === res.worstIdx ? 'is-accent' : '')
+        );
+        lines.push(fmt(t.summaryBeatLine, {
+          i: tap.tap, name: tap.name, d: formatDeltaMs(tap.absDeltaMs), g: gapSec,
+          flag: i === res.worstIdx && !tap.perfect ? ' [' + t.culpritTag + ']' : (i === res.sparkIdx ? ' [' + t.sparkTag + ']' : '')
+        }));
+      });
+      lines.push(t.summaryFooter);
+      lastSummaryText = lines.join('\n');
+    }
+  }
+
+  // Copy & Share helpers (privacy-safe: never leak personal lists into URLs)
+  function openManualCopy(title, hint, text) {
+    dom.copyDialogTitle.textContent = title;
+    dom.copyDialogHint.textContent = hint;
+    dom.copyDialogText.value = text;
+    if (dom.copyDialog.showModal) dom.copyDialog.showModal();
+    else dom.copyDialog.open = true;
+    dom.copyDialogText.focus();
+    dom.copyDialogText.select();
+  }
+
+  async function copyText(text, successMsg, fallbackTitle, fallbackHint) {
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+        return;
+      }
+    } catch { /* fallback below */ }
+    openManualCopy(fallbackTitle, fallbackHint, text);
+  }
+
+  function cleanShareUrl() {
+    if (location.protocol === 'file:') return 'https://peterkuo.github.io/blind-tempo/';
+    return location.origin + location.pathname;
+  }
+
+  async function handleShare() {
+    const s = sys();
+    const url = cleanShareUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: s.shareTitle || s.appName, text: s.shareText, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(url, s.shareCopied, s.share, s.shareManual);
+  }
+
+  // Wire UI Events
+  dom.soundToggle.addEventListener('click', () => {
+    prefs.sound = !prefs.sound;
+    savePrefs();
+    renderSoundControls();
+    if (prefs.sound) playWoodblock(false);
+  });
+  dom.soundSettingBtn.addEventListener('click', () => {
+    prefs.sound = !prefs.sound;
+    savePrefs();
+    renderSoundControls();
+    if (prefs.sound) playWoodblock(false);
+  });
+  dom.hapticsSettingBtn.addEventListener('click', () => {
+    prefs.haptics = !prefs.haptics;
+    savePrefs();
+    renderSoundControls();
+    if (prefs.haptics) vibrate(20);
+  });
+
+  dom.shareBtn.addEventListener('click', handleShare);
+  dom.tapeShareBtn.addEventListener('click', handleShare);
+  dom.helpBtn.addEventListener('click', () => {
+    if (dom.helpDialog.showModal) dom.helpDialog.showModal();
+    else dom.helpDialog.open = true;
+  });
+  dom.copyDialogDone.addEventListener('click', () => {
+    if (dom.copyDialog.close) dom.copyDialog.close();
+    else dom.copyDialog.open = false;
+  });
+
+  // Mode tabs
+  [dom.tabBlind, dom.tabRelay, dom.tabBeat].forEach(tab => {
+    tab.addEventListener('click', () => {
+      const m = tab.dataset.mode;
+      if (!VALID_MODES.includes(m)) return;
+      clearRunTimers();
+      prefs.mode = m;
+      savePrefs();
+      setScreen('ready');
+      renderReady();
+    });
+  });
+
+  // Mode parameter controls
+  dom.blindTargets.addEventListener('click', e => {
+    const btn = e.target.closest('[data-target]');
+    if (!btn) return;
+    prefs.blindTarget = Number(btn.dataset.target);
+    savePrefs();
+    renderReady();
+  });
+  dom.heartToggle.addEventListener('click', () => {
+    prefs.fakeHeart = !prefs.fakeHeart;
+    savePrefs();
+    renderReady();
+    if (prefs.fakeHeart && prefs.sound) playHeartbeat(false);
+  });
+
+  dom.relayTargets.addEventListener('click', e => {
+    const btn = e.target.closest('[data-relay-target]');
+    if (!btn) return;
+    prefs.relayTarget = Number(btn.dataset.relayTarget);
+    savePrefs();
+    renderReady();
+  });
+  dom.relayMinus.addEventListener('click', () => {
+    prefs.relayPlayers = Math.max(2, prefs.relayPlayers - 1);
+    savePrefs();
+    renderReady();
+  });
+  dom.relayPlus.addEventListener('click', () => {
+    prefs.relayPlayers = Math.min(8, prefs.relayPlayers + 1);
+    savePrefs();
+    renderReady();
+  });
+
+  dom.beatBpms.addEventListener('click', e => {
+    const btn = e.target.closest('[data-bpm]');
+    if (!btn) return;
+    prefs.bpm = Number(btn.dataset.bpm);
+    savePrefs();
+    renderReady();
+  });
+  dom.beatMinus.addEventListener('click', () => {
+    prefs.beatPlayers = Math.max(2, prefs.beatPlayers - 1);
+    savePrefs();
+    renderReady();
+  });
+  dom.beatPlus.addEventListener('click', () => {
+    prefs.beatPlayers = Math.min(8, prefs.beatPlayers + 1);
+    savePrefs();
+    renderReady();
+  });
+  dom.beatCues.addEventListener('click', e => {
+    const btn = e.target.closest('[data-cue]');
+    if (!btn) return;
+    prefs.beatCue = btn.dataset.cue;
+    savePrefs();
+    renderReady();
+  });
+  dom.beatRounds.addEventListener('click', e => {
+    const btn = e.target.closest('[data-rounds]');
+    if (!btn) return;
+    prefs.beatRounds = Number(btn.dataset.rounds);
+    savePrefs();
+    renderReady();
+  });
+
+  // Start & navigation actions
+  dom.startBtn.addEventListener('click', startRun);
+  dom.viewTapeReadyBtn.addEventListener('click', () => {
+    if (blindRecords.length === 0) return;
+    setScreen('tape');
+    renderTape();
+  });
+  dom.clearRoundReadyBtn.addEventListener('click', () => {
+    blindRecords = [];
+    lastBlindResult = null;
+    renderReady();
+  });
+  dom.nextPlayerBtn.addEventListener('click', () => {
+    setScreen('ready');
+    renderReady();
+  });
+  dom.showTapeBtn.addEventListener('click', () => {
+    setScreen('tape');
+    renderTape();
+  });
+  dom.retryRoundBtn.addEventListener('click', () => {
+    blindRecords = [];
+    lastBlindResult = null;
+    setScreen('ready');
+    renderReady();
+  });
+  dom.tapeAgainBtn.addEventListener('click', () => {
+    if (prefs.mode === 'blind') blindRecords = [];
+    setScreen('ready');
+    renderReady();
+  });
+  dom.tapeAddPlayerBtn.addEventListener('click', () => {
+    setScreen('ready');
+    renderReady();
+  });
+  dom.copySummaryBtn.addEventListener('click', () => {
+    const t = tr();
+    copyText(lastSummaryText, t.copied, t.copySummary, t.manualCopy);
+  });
+
+  // Fullscreen run stage low-latency pointerdown trigger
+  dom.cancelRunBtn.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+  });
+  dom.cancelRunBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    cancelRun();
+  });
+  dom.blindStage.addEventListener('pointerdown', e => {
+    if (e.target.closest('#cancelRunBtn')) return;
+    e.preventDefault();
+    handleRunTap(performance.now());
+  });
+
+  // Keyboard support: Space / Enter
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (dom.helpDialog.open || dom.copyDialog.open) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (e.code === 'Escape' && window.isSessionActive()) {
+      e.preventDefault();
+      cancelRun();
+      return;
+    }
+    if (e.code === 'Space' || (e.code === 'Enter' && window.isSessionActive())) {
+      if (window.isSessionActive()) {
+        e.preventDefault();
+        handleRunTap(performance.now());
+      } else if (phase === 'ready' && tag !== 'BUTTON' && tag !== 'A') {
+        e.preventDefault();
+        startRun();
+      }
+    }
+  });
+
+  // Handle page hide gracefully so timers don't spin forever
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && heartbeatTimer !== null) {
+      clearTimeout(heartbeatTimer);
+      heartbeatTimer = null;
+    } else if (!document.hidden && phase === 'running-blackout' && prefs.fakeHeart && heartbeatTimer === null) {
+      scheduleFakeHeartbeat();
+    }
+  });
+
+  // Boot
+  lang = resolveInitialLanguage();
+  initLanguageMenu();
+  applyLanguage();
+  setScreen('ready');
+})();
+</script>
+</body>
+</html>

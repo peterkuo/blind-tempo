@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="Blind Tempo — Offline blind-timing and silent-rhythm party instrument with thermal-tape millisecond error plots. Zero ads, zero uploads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blind Tempo">
+  <meta property="og:description" content="Offline blind-timing and silent-rhythm party instrument with thermal-tape millisecond error plots. Zero ads, zero uploads.">
+  <title>Blind Tempo</title>
+  <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/blind-tempo/">
+  <meta property="og:image" content="https://peterkuo.github.io/blind-tempo/icons/app-512.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://peterkuo.github.io/blind-tempo/">
+  <link rel="sitemap" type="application/xml" href="https://peterkuo.github.io/blind-tempo/sitemap.xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="shell" id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">Blind Tempo</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small><span class="beta-tag"> · Beta</span><span class="author-by"> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Sound on">
+          <svg class="icon-svg" id="soundIconOn" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.5a9.5 9.5 0 0 1 0 13"></path>
+          </svg>
+          <svg class="icon-svg" id="soundIconOff" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="m22 9-6 6"></path>
+            <path d="m16 9 6 6"></path>
+          </svg>
+        </button>
+        <button id="shareBtn" class="ghost-btn" type="button" aria-label="Share">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
+          </svg>
+          <span class="btn-text" id="shareLabel" data-text="share">Share</span>
+        </button>
+        <button id="help" class="icon-btn" type="button" aria-label="Help & Settings" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="main-stage">
+      <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="Game mode">
+        <button class="mode-tab" id="tabBlind" role="tab" type="button" data-mode="blind" aria-selected="true">Blind Stop</button>
+        <button class="mode-tab" id="tabRelay" role="tab" type="button" data-mode="relay" aria-selected="false">Relay Split</button>
+        <button class="mode-tab" id="tabBeat" role="tab" type="button" data-mode="beat" aria-selected="false">Blind Beat</button>
+      </nav>
+
+      <!-- READY / INSTRUMENT PANEL -->
+      <section class="instrument-card" id="readyPanel">
+        <div class="dial-readout">
+          <span class="dial-eyebrow" id="dialEyebrow">BLIND STOP</span>
+          <div class="dial-value" id="dialValue" dir="ltr">10.00<span class="dial-unit">s</span></div>
+          <p class="dial-hint" id="dialHint">Visible for 3.0s, then blackout</p>
+        </div>
+
+        <!-- Subtle precision scale rule -->
+        <div class="meter-rule" aria-hidden="true">
+          <span class="tick major"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+          <span class="tick center"></span>
+          <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick major"></span>
+        </div>
+
+        <!-- Mode-specific compact controls -->
+        <div class="controls-grid" id="blindControls">
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="targetLabel">Target</span>
+            <div class="chip-group" id="blindTargets">
+              <button class="chip" type="button" data-target="3" aria-pressed="false">3.00s</button>
+              <button class="chip" type="button" data-target="5" aria-pressed="false">5.00s</button>
+              <button class="chip" type="button" data-target="10" aria-pressed="true">10.00s</button>
+              <button class="chip" type="button" data-target="15" aria-pressed="false">15.00s</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="playerNameInput" id="playerNameLabel">Player name</label>
+            <input id="playerNameInput" class="text-input" type="text" maxlength="20" autocomplete="off" placeholder="Optional name (e.g. Alex)">
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="heartLabel">Fake Heartbeat</span>
+            <button id="heartToggle" class="toggle-pill" type="button" aria-pressed="false">
+              <svg class="icon-svg tiny" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12h4l2-5 4 10 2-5h6"></path>
+              </svg>
+              <span id="heartToggleText">Off</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-grid" id="relayControls" hidden>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="relayTargetLabel">Target</span>
+            <div class="chip-group" id="relayTargets">
+              <button class="chip" type="button" data-relay-target="10" aria-pressed="false">10.00s</button>
+              <button class="chip" type="button" data-relay-target="15" aria-pressed="true">15.00s</button>
+              <button class="chip" type="button" data-relay-target="20" aria-pressed="false">20.00s</button>
+              <button class="chip" type="button" data-relay-target="30" aria-pressed="false">30.00s</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="relayPlayersLabel">Players</span>
+            <div class="stepper" dir="ltr">
+              <button id="relayMinus" class="step-btn" type="button" aria-label="Remove player">−</button>
+              <output id="relayCount" class="step-val">4</output>
+              <button id="relayPlus" class="step-btn" type="button" aria-label="Add player">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-grid" id="beatControls" hidden>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="bpmLabel">Tempo</span>
+            <div class="chip-group" id="beatBpms">
+              <button class="chip" type="button" data-bpm="80" aria-pressed="false">80</button>
+              <button class="chip" type="button" data-bpm="100" aria-pressed="true">100</button>
+              <button class="chip" type="button" data-bpm="120" aria-pressed="false">120</button>
+              <button class="chip" type="button" data-bpm="140" aria-pressed="false">140</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="beatPlayersLabel">Players</span>
+            <div class="stepper" dir="ltr">
+              <button id="beatMinus" class="step-btn" type="button" aria-label="Remove player">−</button>
+              <output id="beatCount" class="step-val">4</output>
+              <button id="beatPlus" class="step-btn" type="button" aria-label="Add player">+</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="cueLabel">4-Beat Cue</span>
+            <div class="chip-group" id="beatCues">
+              <button class="chip" type="button" data-cue="audio" aria-pressed="true">Woodblock</button>
+              <button class="chip" type="button" data-cue="visual" aria-pressed="false">Silent Pulse</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label" id="roundsLabel">Rounds</span>
+            <div class="chip-group" id="beatRounds">
+              <button class="chip" type="button" data-rounds="1" aria-pressed="true">1×</button>
+              <button class="chip" type="button" data-rounds="2" aria-pressed="false">2×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-slot">
+          <button id="startBtn" class="primary-btn" type="button">
+            <span id="startBtnLabel">Start Blind Run</span>
+            <small class="btn-sub" id="startBtnSub">or press Space</small>
+          </button>
+        </div>
+
+        <div class="ready-foot" id="readyFoot" hidden>
+          <button id="viewTapeReadyBtn" class="ghost-btn" type="button">View Tape</button>
+          <button id="clearRoundReadyBtn" class="text-danger-btn" type="button">Reset Round</button>
+        </div>
+      </section>
+
+      <!-- SINGLE REVEAL CARD (Blind Stop immediate hit feedback) -->
+      <section class="instrument-card reveal-card" id="revealPanel" hidden>
+        <div class="reveal-top">
+          <span class="reveal-who" id="revealWho">P1</span>
+          <span class="stamp" id="revealStamp" hidden>DEAD-ON HIT</span>
+        </div>
+        <div class="reveal-main" dir="ltr">
+          <span class="reveal-caption" id="revealCaption">Stopped at</span>
+          <output class="reveal-time" id="revealTime">10.000<span class="dial-unit">s</span></output>
+          <div class="reveal-error-row">
+            <span class="reveal-delta" id="revealDelta">0 ms</span>
+            <span class="reveal-tag" id="revealTag">exact</span>
+          </div>
+        </div>
+        <div class="reveal-tape-mini" id="revealMiniTape" aria-label="Error scale"></div>
+        <div class="reveal-actions">
+          <button id="nextPlayerBtn" class="primary-btn" type="button">Next Player</button>
+          <div class="action-pair">
+            <button id="showTapeBtn" class="secondary-btn" type="button">View Tape (1)</button>
+            <button id="retryRoundBtn" class="secondary-btn" type="button">Reset Round</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- THERMAL RECEIPT TAPE (Full Results & Error Chart) -->
+      <section class="receipt-wrap" id="tapePanel" hidden>
+        <article class="receipt" id="receiptCard">
+          <div class="receipt-saw top" aria-hidden="true"></div>
+          <div class="receipt-body">
+            <header class="receipt-head">
+              <div class="receipt-title-row">
+                <h2 id="tapeTitle">TIMING RECEIPT</h2>
+                <span class="receipt-clock" id="tapeTimestamp" dir="ltr"></span>
+              </div>
+              <p class="receipt-sub" id="tapeSubtitle"></p>
+            </header>
+
+            <div class="receipt-kpis" id="receiptKpis"></div>
+
+            <div class="receipt-chart-block">
+              <div class="receipt-chart-title" id="tapeChartTitle"></div>
+              <div class="receipt-svg-host" id="tapeSvgHost"></div>
+              <div class="receipt-legend" id="tapeLegend"></div>
+            </div>
+
+            <ol class="receipt-list" id="tapeList"></ol>
+
+            <footer class="receipt-foot" dir="ltr">
+              <span>BLIND TEMPO · <span id="tapeVersion">v001</span></span>
+              <span>by TaiOne</span>
+            </footer>
+          </div>
+          <div class="receipt-saw bottom" aria-hidden="true"></div>
+        </article>
+
+        <div class="tape-actions">
+          <button id="tapeAgainBtn" class="primary-btn" type="button">Run Again</button>
+          <div class="action-pair">
+            <button id="copySummaryBtn" class="secondary-btn" type="button">
+              <svg class="icon-svg tiny" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copySummaryLabel">Copy Summary</span>
+            </button>
+            <button id="tapeShareBtn" class="secondary-btn" type="button">
+              <svg class="icon-svg tiny" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <path d="m7 8 5-5 5 5"></path>
+                <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
+              </svg>
+              <span id="tapeShareLabel" data-text="share">Share</span>
+            </button>
+          </div>
+          <button id="tapeAddPlayerBtn" class="ghost-btn full-width" type="button" hidden>Next Player</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FULLSCREEN BLACKOUT / CUE TAP STAGE -->
+  <div class="blind-stage" id="blindStage" hidden role="button" tabindex="0" aria-label="Tap anywhere">
+    <div class="blind-pulse-ring" id="blindPulseRing" aria-hidden="true"></div>
+    <div class="blind-top">
+      <span class="blind-phase" id="blindPhase">CALIBRATE</span>
+      <button id="cancelRunBtn" class="blind-cancel" type="button">Cancel</button>
+    </div>
+    <div class="blind-center">
+      <div class="blind-clock" id="blindClock" dir="ltr">0.00</div>
+      <div class="beat-lamp-wrap" id="beatLampWrap" hidden>
+        <div class="beat-lamp" id="beatLamp"></div>
+        <div class="beat-dots" id="beatDots" aria-hidden="true">
+          <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+        </div>
+      </div>
+      <p class="blind-prompt" id="blindPrompt">Tap anywhere to stop</p>
+      <p class="blind-sub" id="blindSub"></p>
+    </div>
+    <div class="blind-flash" id="blindFlash" aria-hidden="true"></div>
+  </div>
+
+  <!-- MANUAL COPY FALLBACK DIALOG -->
+  <dialog class="modal-dialog" id="copyDialog" aria-labelledby="copyDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="copyDialogTitle">Copy</h2>
+      <button id="copyDialogClose" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <p id="copyDialogHint"></p>
+    <textarea id="copyDialogText" class="copy-area" rows="7" readonly></textarea>
+    <div class="dialog-foot-row">
+      <button id="copyDialogDone" class="secondary-btn" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <!-- HELP & SETTINGS DIALOG -->
+  <dialog class="modal-dialog" id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 id="helpIntroTitle">How to play</h3>
+      <ul class="help-list">
+        <li id="helpBlind"></li>
+        <li id="helpRelay"></li>
+        <li id="helpBeat"></li>
+      </ul>
+      <p class="muted-note" id="helpPrivacy"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 id="settingsTitle">Settings</h3>
+      <div class="setting-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" class="select-input" aria-label="Language"></select>
+      </div>
+      <div class="setting-row">
+        <span id="soundLabel">Synthesized audio</span>
+        <button id="soundSettingBtn" class="toggle-pill" type="button" aria-pressed="true">On</button>
+      </div>
+      <div class="setting-row">
+        <span id="hapticsLabel">Haptic feedback</span>
+        <button id="hapticsSettingBtn" class="toggle-pill" type="button" aria-pressed="true">On</button>
+      </div>
+    </section>
+
+    <!-- web:install -->
+    <section class="help-section">
+      <h3 id="installTitle">Install &amp; Offline</h3>
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="blind-tempo.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+      <p class="all-tools-wrap"><a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="allTools">All Tools · TaiOne</a></p>
+    </section>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
