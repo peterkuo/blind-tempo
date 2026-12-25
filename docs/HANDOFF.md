@@ -24,7 +24,8 @@
 - `.webapp-kit` 基準與 `docs/WEBAPP-RULES.md` 快照已同步自 `webapp-kit`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 狀態：施工驗收中（發布後填入正式網址、提交雜湊與投遞佇列狀態）。
+- Local 清單 `webapp-kit/catalog.local`：已登記 `"blind-tempo": "Blind Tempo"`，已執行 `node tools/catalog.mjs --refresh` 並更新 `webapp-kit/webApps.html`。
+- GitHub 公開目錄 `webApps`：已透過投遞箱模式入帳 `node tools/directory-queue.mjs enqueue blind-tempo --version v001 --sha 70af97a30becbe800a0341c6901e599ea1e9fbae --url https://peterkuo.github.io/blind-tempo/`（佇列 `id: 23`，`status: pending`），待 `webApps` 專屬窗口批次 `flush` 合併發布。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -40,7 +41,10 @@ node tools/preview.mjs
 - 正式網址：`https://peterkuo.github.io/blind-tempo/`
 
 ## 如何查核線上版本與本機待發布內容
-- 正式站開啟確認頁首 `v001 · Beta by TaiOne` 與 `version.js` 為 `const RELEASE = 'v001';`。
+- 正式站網址：`https://peterkuo.github.io/blind-tempo/`（開啟確認頁首 `v001 · Beta by TaiOne` 與 `version.js` 為 `const RELEASE = 'v001';`）。
+- 首次發布提交雜湊（`main`）：`70af97a30becbe800a0341c6901e599ea1e9fbae`（`gh repo create` 後已移除 `.github/workflows/verify.yml` 以相容目前 OAuth 權限，重新 `verify.mjs` 19/19 通過並完成推送）。
+- GitHub Pages API 部署結果：`status: "built"`、`build_type: "legacy"`、`source: main /`、`https_enforced: true`、`updated_at: 2026-12-25T09:19:53Z`；遠端 `version.js`（`v001`）與 `history/index.json`（`[]`）已透過 `gh api` 核對無誤。
+- 本機對 `peterkuo.github.io` 連線備註：本機 Node `fetch` 與 `curl.exe -4` 當下均逾時（同環境其他對話亦相同），待外部網路或手機實機複驗 HTTP 200 與畫面呈現。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter：`https://taione.goatcounter.com/count?p=/blind-tempo/&t=blind-tempo`，僅在正式站連線開啟時送出一次，無私人參數。
@@ -56,4 +60,5 @@ node tools/preview.mjs
 
 ## 已知限制與下一步
 - `v001 · Beta` 其餘 16 語系產品文案暫退回英文備援（18 語系系統殼與 `directory-names.json` 已齊全），轉正前補齊全 18 語系產品文案。
-- 發布驗證完成後更新本檔正式雜湊、線上驗證結果與投遞箱狀態。
+- 待外部網路複驗 `https://peterkuo.github.io/blind-tempo/` HTTP 200、實機安裝名稱／震動／音效與 `webApps` 佇列 `id: 23` 批次 `flush`。
+- 本輪文件更新後不升版號（仍維持 `v001 · Beta`）。

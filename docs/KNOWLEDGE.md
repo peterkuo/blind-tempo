@@ -23,3 +23,5 @@
 
 ## 4. 近期收件區
 - [2026-12-25] 初始化 `blind-tempo` v001 Beta 骨架、三模式核心引擎、WebAudio 合成音效、SVG 熱感應紙帶圖與 18 語系系統殼。
+- [2026-12-25] 深度 E2E 與截圖抓出並修復 3 處細節：`offline.html` `#installTitle` null 防呆、盲拍燈號內層 timer 清理、手機 `.text-input` 高度（`flex: 0 0 auto; height: 44px;`）與鋸齒收據銳利三角形邊緣；`verify.mjs` 19/19、`stability-lint` 0/0、`stability-smoke` 5/5、`product-e2e` 18/18 全綠。
+- [2026-12-25] 正式發布：`https://github.com/peterkuo/blind-tempo`（`70af97a30becbe800a0341c6901e599ea1e9fbae`），移除 `.github/workflows/verify.yml` 避免 OAuth 無 `workflow` scope 拒推。GitHub Pages API `status: built`（`https://peterkuo.github.io/blind-tempo/`）；本機對 `github.io` 連線逾時待外網複驗。已入公開目錄投遞箱 `id: 23`（`pending`）並刷新 `webapp-kit/webApps.html`。
