@@ -1,6 +1,6 @@
 # Blind Tempo
 
-Live app: **https://peterkuo.github.io/blind-tempo/** (`v001 · Beta`)
+Live app: **https://peterkuo.github.io/blind-tempo/** (`v002 · Beta`)
 All tools directory: https://peterkuo.github.io/webApps/
 
 **Blind Tempo** is a zero-ad, 100% offline party timing and silent-rhythm instrument designed with a Dieter Rams / thermal-receipt aesthetic. All timing runs locally using the browser's high-resolution monotonic clock (`performance.now()`), with synthesized WebAudio cues and zero external runtime dependencies.

@@ -204,10 +204,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 22px 18px 18px;
+  padding: 18px 18px 16px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 /* Dial Readout */
@@ -256,32 +256,60 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  height: 18px;
+  height: 10px;
   padding-inline: 8px;
   border-bottom: 1px solid var(--line);
 }
 .meter-rule .tick {
   width: 1px;
-  height: 6px;
+  height: 4px;
   background: var(--line-strong);
 }
-.meter-rule .tick.major { height: 11px; background: var(--ink-muted); }
-.meter-rule .tick.center { width: 2px; height: 16px; background: var(--accent); }
+.meter-rule .tick.major { height: 7px; background: var(--ink-muted); }
+.meter-rule .tick.center { width: 2px; height: 10px; background: var(--accent); }
 
 /* Controls */
 .controls-grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .ctrl-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   min-height: 44px;
   flex-wrap: wrap;
+}
+
+.ctrl-row-split {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 10px 14px;
+}
+.ctrl-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ctrl-sub .chip-group {
+  justify-content: flex-start;
+}
+
+.ctrl-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  border: 1px solid #d9be8d;
+  color: var(--warn);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .ctrl-label {
@@ -299,7 +327,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 .chip {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -309,12 +337,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   font-variant-numeric: tabular-nums;
   font-size: 0.84rem;
   font-weight: 600;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;
 }
 .chip[aria-pressed="true"] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--bg);
+}
+.chip[aria-disabled="true"] {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .text-input, .select-input {
@@ -330,6 +362,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   flex: 1 1 170px;
   max-width: 250px;
   min-width: 0;
+}
+.text-input.full-width {
+  width: 100%;
+  max-width: none;
+  flex: 0 0 auto;
 }
 .select-input {
   max-width: 190px;
@@ -427,18 +464,33 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   gap: 6px;
 }
 .secondary-btn:hover { background: var(--surface-alt); }
+.secondary-btn.full-width { width: 100%; }
 
 .text-danger-btn {
   min-height: 44px;
   padding: 0 12px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
   color: var(--accent);
   font-size: 0.86rem;
   font-weight: 600;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 .text-danger-btn:hover { background: var(--danger-bg); }
+.text-danger-btn.is-confirming {
+  background: var(--danger-bg);
+  border-color: var(--accent);
+}
+
+.reveal-next-name {
+  display: flex;
+}
+.reveal-danger-foot {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
 
 .ready-foot {
   display: flex;
@@ -1116,11 +1168,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   margin-top: 12px;
 }
 
-/* Toast (never shifts layout) */
+/* Toast (never shifts layout; Top Layer safe via popover="manual") */
 .toast {
   position: fixed;
-  inset-inline-start: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  margin: 0;
+  border: 0;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 22px) 50%;
   transform: translate(-50%, 10px);
   background: var(--ink);
   color: var(--bg);
@@ -1136,6 +1189,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   text-align: center;
 }
 [dir="rtl"] .toast {
+  inset: auto 50% calc(env(safe-area-inset-bottom, 0px) + 22px) auto;
   transform: translate(50%, 10px);
 }
 .toast.show {
@@ -1148,12 +1202,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* Responsive adjustments */
 @media (max-width: 420px) {
-  .shell { padding-inline: 12px; }
-  .instrument-card { padding: 18px 14px 14px; }
+  .shell { padding-inline: 12px; gap: 12px; }
+  .instrument-card { padding: 14px 12px 12px; gap: 12px; }
+  .dial-value { font-size: clamp(2.6rem, 12vw, 3.6rem); }
   .ghost-btn .btn-text { display: none; }
   .ghost-btn { min-width: 44px; padding-inline: 10px; }
   .chip-group { justify-content: flex-start; }
   .ctrl-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .ctrl-row-split { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px 10px; }
   .ctrl-row .stepper, .ctrl-row .toggle-pill, .ctrl-row .text-input { align-self: flex-start; }
   .text-input { width: 100%; max-width: none; flex: 0 0 auto; height: 44px; }
   .action-pair { grid-template-columns: 1fr 1fr; }
@@ -1288,20 +1344,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
               <button id="beatPlus" class="step-btn" type="button" aria-label="Add player">+</button>
             </div>
           </div>
-          <div class="ctrl-row">
-            <span class="ctrl-label" id="cueLabel">4-Beat Cue</span>
-            <div class="chip-group" id="beatCues">
-              <button class="chip" type="button" data-cue="audio" aria-pressed="true">Woodblock</button>
-              <button class="chip" type="button" data-cue="visual" aria-pressed="false">Silent Pulse</button>
+          <div class="ctrl-row ctrl-row-split">
+            <div class="ctrl-sub">
+              <span class="ctrl-label" id="cueLabel">4-Beat Cue</span>
+              <div class="chip-group" id="beatCues">
+                <button class="chip" type="button" data-cue="audio" aria-pressed="true">Woodblock</button>
+                <button class="chip" type="button" data-cue="visual" aria-pressed="false">Silent Pulse</button>
+              </div>
+            </div>
+            <div class="ctrl-sub">
+              <span class="ctrl-label" id="roundsLabel">Rounds</span>
+              <div class="chip-group" id="beatRounds">
+                <button class="chip" type="button" data-rounds="1" aria-pressed="true">1×</button>
+                <button class="chip" type="button" data-rounds="2" aria-pressed="false">2×</button>
+              </div>
             </div>
           </div>
-          <div class="ctrl-row">
-            <span class="ctrl-label" id="roundsLabel">Rounds</span>
-            <div class="chip-group" id="beatRounds">
-              <button class="chip" type="button" data-rounds="1" aria-pressed="true">1×</button>
-              <button class="chip" type="button" data-rounds="2" aria-pressed="false">2×</button>
-            </div>
-          </div>
+          <p class="ctrl-warn" id="beatMuteNotice" role="status" hidden></p>
         </div>
 
         <div class="start-slot">
@@ -1332,11 +1391,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
           </div>
         </div>
         <div class="reveal-tape-mini" id="revealMiniTape" aria-label="Error scale"></div>
+        <div class="reveal-next-name">
+          <input id="nextPlayerNameInput" class="text-input full-width" type="text" maxlength="20" autocomplete="off" placeholder="Next player name (optional)">
+        </div>
         <div class="reveal-actions">
-          <button id="nextPlayerBtn" class="primary-btn" type="button">Next Player</button>
-          <div class="action-pair">
-            <button id="showTapeBtn" class="secondary-btn" type="button">View Tape (1)</button>
-            <button id="retryRoundBtn" class="secondary-btn" type="button">Reset Round</button>
+          <button id="nextPlayerBtn" class="primary-btn" type="button">
+            <span id="nextPlayerBtnLabel">Start Next Player</span>
+            <small class="btn-sub" id="nextPlayerBtnSub">or press Space</small>
+          </button>
+          <button id="showTapeBtn" class="secondary-btn full-width" type="button">View Tape (1)</button>
+          <div class="reveal-danger-foot">
+            <button id="retryRoundBtn" class="text-danger-btn" type="button">Reset Round</button>
           </div>
         </div>
       </section>
@@ -1492,9 +1557,9 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -2239,9 +2304,17 @@ const uiStrings = {
     "sparkTag": "FIRST DRIFT",
     "winnerTag": "CLOSEST",
     "nextChallenger": "Next Player",
+    "startNextPlayer": "Start Next Player",
+    "nextNamePlaceholder": "Next player name (optional, default {p})",
     "viewTape": "View Tape ({n})",
     "playAgain": "Run Again",
     "clearRound": "Reset Round",
+    "confirmReset": "Tap again to reset",
+    "confirmResetToast": "Tap Reset Round again to clear {n} records",
+    "roundResetDone": "Round reset",
+    "targetLockedHint": "Target locked at {s}s for this round. Reset round to change.",
+    "beatMutedWarning": "Sound is muted — Woodblock will be silent. Unmute or switch to Silent Pulse.",
+    "shareResultCopied": "Result & link copied",
     "tapeTitle": "TIMING RECEIPT",
     "tapeSubBlind": "BLIND STOP · TARGET {s}s",
     "tapeSubRelay": "RELAY SPLIT · {n}P · TARGET {s}s",
@@ -2336,9 +2409,17 @@ const uiStrings = {
     "sparkTag": "帶偏源頭",
     "winnerTag": "最準",
     "nextChallenger": "下一位挑戰",
+    "startNextPlayer": "下一位直接開跑",
+    "nextNamePlaceholder": "下一位暱稱（選填，預設 {p}）",
     "viewTape": "展開紙帶榜 ({n})",
     "playAgain": "再玩一輪",
     "clearRound": "重置本輪",
+    "confirmReset": "再按一次確認重置",
+    "confirmResetToast": "再按一次「重置本輪」以清空 {n} 筆紀錄",
+    "roundResetDone": "已重置本輪紀錄",
+    "targetLockedHint": "本輪已鎖定 {s}s，請先重置本輪再更換秒數",
+    "beatMutedWarning": "目前為靜音狀態，木魚不會發聲（可開啟音效或切換無聲光點）",
+    "shareResultCopied": "已複製戰績摘要與連結",
     "tapeTitle": "盲時紙帶結算",
     "tapeSubBlind": "盲煞模式 · 目標 {s}s",
     "tapeSubRelay": "接力湊秒 · {n} 人 · 目標 {s}s",
@@ -2493,8 +2574,12 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
   let rafId = null;
   let heartbeatTimer = null;
   let beatTimers = [];
+  let scheduledOscs = [];
   let flashTimer = null;
   let toastTimer = null;
+  let toastHideTimer = null;
+  let resetConfirmTimer = null;
+  let resetConfirmBtn = null;
   let heartStep = 0;
 
   // Exposed for site.js update guard
@@ -2547,6 +2632,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     beatCues: $('beatCues'),
     roundsLabel: $('roundsLabel'),
     beatRounds: $('beatRounds'),
+    beatMuteNotice: $('beatMuteNotice'),
     startBtn: $('startBtn'),
     startBtnLabel: $('startBtnLabel'),
     startBtnSub: $('startBtnSub'),
@@ -2561,7 +2647,10 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     revealDelta: $('revealDelta'),
     revealTag: $('revealTag'),
     revealMiniTape: $('revealMiniTape'),
+    nextPlayerNameInput: $('nextPlayerNameInput'),
     nextPlayerBtn: $('nextPlayerBtn'),
+    nextPlayerBtnLabel: $('nextPlayerBtnLabel'),
+    nextPlayerBtnSub: $('nextPlayerBtnSub'),
     showTapeBtn: $('showTapeBtn'),
     retryRoundBtn: $('retryRoundBtn'),
     tapePanel: $('tapePanel'),
@@ -2686,6 +2775,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     });
 
     dom.startBtnSub.textContent = t.spaceHint;
+    if (dom.nextPlayerBtnSub) dom.nextPlayerBtnSub.textContent = t.spaceHint;
     dom.cancelRunBtn.textContent = t.cancel;
     dom.copySummaryLabel.textContent = t.copySummary;
     dom.helpIntroTitle.textContent = t.helpIntroTitle;
@@ -2745,10 +2835,10 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     }
   }
 
-  function playWoodblock(accent) {
+  function playWoodblock(accent, atTime) {
     const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
+    if (!ctx) return null;
+    const now = typeof atTime === 'number' ? atTime : ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
@@ -2761,6 +2851,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.08);
+    return osc;
   }
 
   function playRelayTick() {
@@ -2843,12 +2934,59 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     } catch { /* unsupported */ }
   }
 
-  // Toast
+  // Toast (Top Layer safe via popover="manual")
   function showToast(msg) {
     clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
     dom.toast.textContent = msg;
+    if (typeof dom.toast.showPopover === 'function') {
+      try {
+        if (!dom.toast.matches(':popover-open')) dom.toast.showPopover();
+      } catch { /* ignore */ }
+    }
     dom.toast.classList.add('show');
-    toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 1800);
+    toastTimer = setTimeout(() => {
+      dom.toast.classList.remove('show');
+      if (typeof dom.toast.hidePopover === 'function') {
+        toastHideTimer = setTimeout(() => {
+          try {
+            if (dom.toast.matches(':popover-open')) dom.toast.hidePopover();
+          } catch { /* ignore */ }
+        }, 200);
+      }
+    }, 2000);
+  }
+
+  function clearResetConfirm() {
+    if (resetConfirmTimer !== null) {
+      clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = null;
+    }
+    if (resetConfirmBtn) {
+      resetConfirmBtn.classList.remove('is-confirming');
+      resetConfirmBtn.textContent = tr().clearRound;
+      resetConfirmBtn = null;
+    }
+  }
+
+  function handleResetRoundClick(btn, returnToReady) {
+    const t = tr();
+    if (blindRecords.length === 0) return;
+    if (resetConfirmBtn !== btn) {
+      clearResetConfirm();
+      resetConfirmBtn = btn;
+      btn.classList.add('is-confirming');
+      btn.textContent = t.confirmReset;
+      showToast(fmt(t.confirmResetToast, { n: blindRecords.length }));
+      resetConfirmTimer = setTimeout(clearResetConfirm, 3500);
+      return;
+    }
+    clearResetConfirm();
+    blindRecords = [];
+    lastBlindResult = null;
+    if (returnToReady) setScreen('ready');
+    renderReady();
+    showToast(t.roundResetDone);
   }
 
   // Timers cleanup
@@ -2863,6 +3001,10 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     }
     for (const id of beatTimers) clearTimeout(id);
     beatTimers = [];
+    for (const osc of scheduledOscs) {
+      try { osc.stop(); } catch { /* already stopped */ }
+    }
+    scheduledOscs = [];
     if (flashTimer !== null) {
       clearTimeout(flashTimer);
       flashTimer = null;
@@ -2873,6 +3015,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
   }
 
   function setScreen(nextPhase) {
+    clearResetConfirm();
     phase = nextPhase;
     const inRun = window.isSessionActive();
     dom.blindStage.hidden = !inRun;
@@ -2882,6 +3025,13 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     if (inRun) {
       dom.blindStage.focus({ preventScroll: true });
     }
+  }
+
+  function updateBeatMuteNotice() {
+    if (!dom.beatMuteNotice) return;
+    const show = prefs.mode === 'beat' && prefs.beatCue === 'audio' && !prefs.sound;
+    dom.beatMuteNotice.hidden = !show;
+    if (show) dom.beatMuteNotice.textContent = tr().beatMutedWarning;
   }
 
   function renderSoundControls() {
@@ -2895,6 +3045,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     dom.soundSettingBtn.textContent = prefs.sound ? t.heartOn : t.heartOff;
     dom.hapticsSettingBtn.setAttribute('aria-pressed', String(prefs.haptics));
     dom.hapticsSettingBtn.textContent = prefs.haptics ? t.heartOn : t.heartOff;
+    updateBeatMuteNotice();
   }
 
   function renderReady() {
@@ -2908,19 +3059,31 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     dom.beatControls.hidden = mode !== 'beat';
 
     if (mode === 'blind') {
+      const lockedTarget = blindRecords.length > 0 ? blindRecords[0].targetMs / 1000 : null;
+      if (lockedTarget !== null && prefs.blindTarget !== lockedTarget) {
+        prefs.blindTarget = lockedTarget;
+      }
       dom.dialEyebrow.textContent = t.modeBlind;
       setDialValue(prefs.blindTarget.toFixed(2), t.secUnit);
       const vis = prefs.blindTarget <= 3 ? 1.2 : 3.0;
       dom.dialHint.textContent = fmt(t.blackoutHintShort, { s: vis.toFixed(1) });
       dom.startBtnLabel.textContent = t.startBlind;
       dom.blindTargets.querySelectorAll('[data-target]').forEach(btn => {
-        btn.setAttribute('aria-pressed', String(Number(btn.dataset.target) === prefs.blindTarget));
+        const val = Number(btn.dataset.target);
+        btn.setAttribute('aria-pressed', String(val === prefs.blindTarget));
+        if (lockedTarget !== null && val !== lockedTarget) {
+          btn.setAttribute('aria-disabled', 'true');
+        } else {
+          btn.removeAttribute('aria-disabled');
+        }
       });
       dom.heartToggle.setAttribute('aria-pressed', String(prefs.fakeHeart));
       dom.heartToggleText.textContent = prefs.fakeHeart ? t.heartOn : t.heartOff;
       dom.readyFoot.hidden = blindRecords.length === 0;
       dom.viewTapeReadyBtn.textContent = fmt(t.viewTape, { n: blindRecords.length });
-      dom.clearRoundReadyBtn.textContent = t.clearRound;
+      if (resetConfirmBtn !== dom.clearRoundReadyBtn) {
+        dom.clearRoundReadyBtn.textContent = t.clearRound;
+      }
     } else if (mode === 'relay') {
       dom.dialEyebrow.textContent = t.modeRelay;
       setDialValue(prefs.relayTarget.toFixed(2), t.secUnit);
@@ -2950,6 +3113,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
       });
       dom.readyFoot.hidden = true;
     }
+    updateBeatMuteNotice();
   }
 
   function setDialValue(mainText, unit) {
@@ -3007,9 +3171,10 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
   }
 
   // Start Run
-  function startRun() {
+  function startRun(overridePlayerName) {
     clearRunTimers();
-    ensureAudio();
+    clearResetConfirm();
+    const ctx = ensureAudio();
     const t = tr();
     dom.beatLampWrap.hidden = true;
     dom.blindClock.hidden = false;
@@ -3018,13 +3183,15 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     lastTapAt = 0;
 
     if (prefs.mode === 'blind') {
-      const targetMs = prefs.blindTarget * 1000;
-      calibMs = prefs.blindTarget <= 3 ? 1200 : 3000;
+      const targetSec = blindRecords.length > 0 ? blindRecords[0].targetMs / 1000 : prefs.blindTarget;
+      const targetMs = targetSec * 1000;
+      calibMs = targetSec <= 3 ? 1200 : 3000;
       runStart = performance.now();
       dom.blindPhase.textContent = t.visiblePhase;
       dom.blindPrompt.textContent = t.tapStop;
-      const playerName = dom.playerNameInput.value.trim() || (t.playerPrefix + (blindRecords.length + 1));
-      dom.blindSub.textContent = playerName + ' · ' + prefs.blindTarget.toFixed(2) + 's';
+      const rawName = typeof overridePlayerName === 'string' ? overridePlayerName.trim() : dom.playerNameInput.value.trim();
+      const playerName = rawName || (t.playerPrefix + (blindRecords.length + 1));
+      dom.blindSub.textContent = playerName + ' · ' + targetSec.toFixed(2) + 's';
       setScreen('running-visible');
       const tick = () => {
         const elapsed = performance.now() - runStart;
@@ -3081,7 +3248,16 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
       dom.blindSub.textContent = prefs.bpm + ' BPM · ' + totalTaps + ' taps';
       setScreen('running-cue');
 
-      beatStartAt = performance.now() + 260;
+      const leadMs = 260;
+      beatStartAt = performance.now() + leadMs;
+      const useAudioLookahead = prefs.beatCue === 'audio' && prefs.sound && ctx && ctx.state === 'running';
+      if (useAudioLookahead) {
+        const audioStart = ctx.currentTime + leadMs / 1000;
+        for (let i = 0; i < 4; i++) {
+          const osc = playWoodblock(i === 0, audioStart + i * (beatIntervalMs / 1000));
+          if (osc) scheduledOscs.push(osc);
+        }
+      }
       for (let i = 0; i < 4; i++) {
         const delay = Math.max(0, beatStartAt + i * beatIntervalMs - performance.now());
         beatTimers.push(setTimeout(() => {
@@ -3092,14 +3268,17 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
           void dom.beatLamp.offsetWidth;
           dom.beatLamp.classList.add(i === 0 ? 'accent' : 'lit');
           beatTimers.push(setTimeout(() => dom.beatLamp.classList.remove('lit', 'accent'), Math.min(180, beatIntervalMs * 0.42)));
-          if (prefs.beatCue === 'audio') playWoodblock(i === 0);
-          else vibrate(i === 0 ? 35 : 18);
+          if (prefs.beatCue === 'audio') {
+            if (!useAudioLookahead) playWoodblock(i === 0);
+          } else {
+            vibrate(i === 0 ? 35 : 18);
+          }
         }, delay));
       }
       // Enter silent phase right after beat 4 concludes (midway before beat 5)
       const silentDelay = Math.max(0, beatStartAt + 3.45 * beatIntervalMs - performance.now());
       beatTimers.push(setTimeout(() => {
-        if (phase !== 'running-cue') return;
+        if (phase !== 'running-cue' || beatTaps.length > 0) return;
         phase = 'running-silent';
         dom.beatLampWrap.hidden = true;
         dom.blindPhase.textContent = t.silentPhase;
@@ -3202,11 +3381,18 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
         renderTape();
       }
     } else {
-      // Blind Beat: allow tapping starting right after cue beat 4 starts (+ 0.35 interval)
+      // Blind Beat: allow tapping starting right after cue beat 4 starts (+ 0.3 interval)
       const earliest = beatStartAt + 3.3 * beatIntervalMs;
       if (now < earliest) return;
       if (lastTapAt && now - lastTapAt < DEBOUNCE_MS) return;
       lastTapAt = now;
+
+      if (phase === 'running-cue') {
+        phase = 'running-silent';
+        dom.beatLampWrap.hidden = true;
+        dom.blindPhase.textContent = t.silentPhase;
+        dom.blindPrompt.textContent = t.tapBeat;
+      }
 
       const idx = beatTaps.length;
       const totalTaps = prefs.beatPlayers * prefs.beatRounds;
@@ -3456,6 +3642,8 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     }));
 
     // Ideal vertical grid ticks
+    const dense = total > 8;
+    let lastLabelX = -Infinity;
     res.taps.forEach((tap, i) => {
       const ix = xOf(tap.idealAt);
       const ax = xOf(tap.at);
@@ -3467,10 +3655,13 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
         x1: ix, y1: 24, x2: ix, y2: 84,
         stroke: '#c83b1e', 'stroke-width': 1.2, 'stroke-dasharray': '3,3', opacity: 0.7
       }));
-      svg.append(svgEl('text', {
-        x: ix, y: 15, 'text-anchor': 'middle', 'font-size': 9,
-        'font-family': 'ui-monospace, Menlo, monospace', fill: '#5b554c'
-      }, '#' + tap.tap));
+      if (!dense || i === 0 || i === total - 1 || i % 2 === 0 || isWorst || isSpark) {
+        svg.append(svgEl('text', {
+          x: ix, y: 15, 'text-anchor': 'middle', 'font-size': 9,
+          'font-family': 'ui-monospace, Menlo, monospace', fill: isWorst ? '#c83b1e' : '#5b554c',
+          'font-weight': isWorst || isSpark ? 700 : 400
+        }, '#' + tap.tap));
+      }
 
       // Error bridge line
       svg.append(svgEl('line', {
@@ -3479,12 +3670,22 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
       }));
       // Actual tap marker
       svg.append(svgEl('circle', {
-        cx: ax, cy: gridY, r: isWorst ? 6.5 : 5, fill: dotColor
+        cx: ax, cy: gridY, r: isWorst ? 6.5 : (dense ? 4.2 : 5), fill: dotColor
       }));
-      svg.append(svgEl('text', {
-        x: ax, y: i % 2 === 0 ? 96 : 85, 'text-anchor': 'middle', 'font-size': 8.5,
-        'font-family': 'ui-monospace, Menlo, monospace', fill: dotColor, 'font-weight': 700
-      }, tap.name + ' ' + formatDeltaMs(tap.absDeltaMs)));
+      if (!dense) {
+        svg.append(svgEl('text', {
+          x: ax, y: i % 2 === 0 ? 96 : 85, 'text-anchor': 'middle', 'font-size': 8.5,
+          'font-family': 'ui-monospace, Menlo, monospace', fill: dotColor, 'font-weight': 700
+        }, tap.name + ' ' + formatDeltaMs(tap.absDeltaMs)));
+      } else if (isWorst || isSpark) {
+        const yPos = isWorst ? 99 : (Math.abs(ax - lastLabelX) < 62 ? 86 : 99);
+        lastLabelX = ax;
+        const clampedX = Math.max(padX + 12, Math.min(W - padX - 12, ax));
+        svg.append(svgEl('text', {
+          x: clampedX, y: yPos, 'text-anchor': 'middle', 'font-size': 8.5,
+          'font-family': 'ui-monospace, Menlo, monospace', fill: dotColor, 'font-weight': 700
+        }, '#' + tap.tap + ' ' + tap.name + ' ' + formatDeltaMs(tap.absDeltaMs)));
+      }
     });
 
     return svg;
@@ -3509,9 +3710,17 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     dom.revealTag.className = 'reveal-tag ' + (rec.perfect ? 'is-perfect' : (rec.deltaMs > 0 ? 'is-late' : 'is-early'));
 
     dom.revealMiniTape.replaceChildren(buildErrorTapeSvg([rec], { compact: true }));
-    dom.nextPlayerBtn.textContent = t.nextChallenger;
+    if (dom.nextPlayerNameInput) {
+      dom.nextPlayerNameInput.value = '';
+      dom.nextPlayerNameInput.placeholder = fmt(t.nextNamePlaceholder, { p: t.playerPrefix + (blindRecords.length + 1) });
+    }
+    if (dom.nextPlayerBtnLabel) dom.nextPlayerBtnLabel.textContent = t.startNextPlayer;
+    else dom.nextPlayerBtn.textContent = t.startNextPlayer;
+    if (dom.nextPlayerBtnSub) dom.nextPlayerBtnSub.textContent = t.spaceHint;
     dom.showTapeBtn.textContent = fmt(t.viewTape, { n: blindRecords.length });
-    dom.retryRoundBtn.textContent = t.clearRound;
+    if (resetConfirmBtn !== dom.retryRoundBtn) {
+      dom.retryRoundBtn.textContent = t.clearRound;
+    }
   }
 
   function addKpi(label, val, toneClass) {
@@ -3769,12 +3978,42 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     await copyText(url, s.shareCopied, s.share, s.shareManual);
   }
 
+  async function handleTapeShare() {
+    const s = sys();
+    const t = tr();
+    const url = cleanShareUrl();
+    const shareText = lastSummaryText || s.shareText;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: s.shareTitle || s.appName, text: shareText, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const payload = lastSummaryText ? (lastSummaryText + '\n' + url) : url;
+    await copyText(payload, t.shareResultCopied || t.copied, s.share, t.manualCopy);
+  }
+
+  function blurOnPointer(e, el) {
+    if (e && e.detail > 0 && el && typeof el.blur === 'function') {
+      el.blur();
+    }
+  }
+
+  function startNextBlindPlayer() {
+    const nextName = dom.nextPlayerNameInput ? dom.nextPlayerNameInput.value.trim() : '';
+    if (dom.nextPlayerNameInput) dom.nextPlayerNameInput.value = '';
+    startRun(nextName);
+  }
+
   // Wire UI Events
-  dom.soundToggle.addEventListener('click', () => {
+  dom.soundToggle.addEventListener('click', e => {
     prefs.sound = !prefs.sound;
     savePrefs();
     renderSoundControls();
     if (prefs.sound) playWoodblock(false);
+    blurOnPointer(e, dom.soundToggle);
   });
   dom.soundSettingBtn.addEventListener('click', () => {
     prefs.sound = !prefs.sound;
@@ -3790,7 +4029,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
   });
 
   dom.shareBtn.addEventListener('click', handleShare);
-  dom.tapeShareBtn.addEventListener('click', handleShare);
+  dom.tapeShareBtn.addEventListener('click', handleTapeShare);
   dom.helpBtn.addEventListener('click', () => {
     if (dom.helpDialog.showModal) dom.helpDialog.showModal();
     else dom.helpDialog.open = true;
@@ -3802,7 +4041,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
 
   // Mode tabs
   [dom.tabBlind, dom.tabRelay, dom.tabBeat].forEach(tab => {
-    tab.addEventListener('click', () => {
+    tab.addEventListener('click', e => {
       const m = tab.dataset.mode;
       if (!VALID_MODES.includes(m)) return;
       clearRunTimers();
@@ -3810,6 +4049,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
       savePrefs();
       setScreen('ready');
       renderReady();
+      blurOnPointer(e, tab);
     });
   });
 
@@ -3817,15 +4057,26 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
   dom.blindTargets.addEventListener('click', e => {
     const btn = e.target.closest('[data-target]');
     if (!btn) return;
-    prefs.blindTarget = Number(btn.dataset.target);
+    const nextTarget = Number(btn.dataset.target);
+    if (blindRecords.length > 0) {
+      const lockedSec = blindRecords[0].targetMs / 1000;
+      if (nextTarget !== lockedSec) {
+        showToast(fmt(tr().targetLockedHint, { s: lockedSec.toFixed(2) }));
+        blurOnPointer(e, btn);
+        return;
+      }
+    }
+    prefs.blindTarget = nextTarget;
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
-  dom.heartToggle.addEventListener('click', () => {
+  dom.heartToggle.addEventListener('click', e => {
     prefs.fakeHeart = !prefs.fakeHeart;
     savePrefs();
     renderReady();
     if (prefs.fakeHeart && prefs.sound) playHeartbeat(false);
+    blurOnPointer(e, dom.heartToggle);
   });
 
   dom.relayTargets.addEventListener('click', e => {
@@ -3834,16 +4085,19 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     prefs.relayTarget = Number(btn.dataset.relayTarget);
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
-  dom.relayMinus.addEventListener('click', () => {
+  dom.relayMinus.addEventListener('click', e => {
     prefs.relayPlayers = Math.max(2, prefs.relayPlayers - 1);
     savePrefs();
     renderReady();
+    blurOnPointer(e, dom.relayMinus);
   });
-  dom.relayPlus.addEventListener('click', () => {
+  dom.relayPlus.addEventListener('click', e => {
     prefs.relayPlayers = Math.min(8, prefs.relayPlayers + 1);
     savePrefs();
     renderReady();
+    blurOnPointer(e, dom.relayPlus);
   });
 
   dom.beatBpms.addEventListener('click', e => {
@@ -3852,16 +4106,19 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     prefs.bpm = Number(btn.dataset.bpm);
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
-  dom.beatMinus.addEventListener('click', () => {
+  dom.beatMinus.addEventListener('click', e => {
     prefs.beatPlayers = Math.max(2, prefs.beatPlayers - 1);
     savePrefs();
     renderReady();
+    blurOnPointer(e, dom.beatMinus);
   });
-  dom.beatPlus.addEventListener('click', () => {
+  dom.beatPlus.addEventListener('click', e => {
     prefs.beatPlayers = Math.min(8, prefs.beatPlayers + 1);
     savePrefs();
     renderReady();
+    blurOnPointer(e, dom.beatPlus);
   });
   dom.beatCues.addEventListener('click', e => {
     const btn = e.target.closest('[data-cue]');
@@ -3869,6 +4126,7 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     prefs.beatCue = btn.dataset.cue;
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
   dom.beatRounds.addEventListener('click', e => {
     const btn = e.target.closest('[data-rounds]');
@@ -3876,33 +4134,34 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
     prefs.beatRounds = Number(btn.dataset.rounds);
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
 
   // Start & navigation actions
-  dom.startBtn.addEventListener('click', startRun);
+  dom.startBtn.addEventListener('click', () => startRun());
   dom.viewTapeReadyBtn.addEventListener('click', () => {
     if (blindRecords.length === 0) return;
     setScreen('tape');
     renderTape();
   });
   dom.clearRoundReadyBtn.addEventListener('click', () => {
-    blindRecords = [];
-    lastBlindResult = null;
-    renderReady();
+    handleResetRoundClick(dom.clearRoundReadyBtn, false);
   });
-  dom.nextPlayerBtn.addEventListener('click', () => {
-    setScreen('ready');
-    renderReady();
-  });
+  dom.nextPlayerBtn.addEventListener('click', startNextBlindPlayer);
+  if (dom.nextPlayerNameInput) {
+    dom.nextPlayerNameInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startNextBlindPlayer();
+      }
+    });
+  }
   dom.showTapeBtn.addEventListener('click', () => {
     setScreen('tape');
     renderTape();
   });
   dom.retryRoundBtn.addEventListener('click', () => {
-    blindRecords = [];
-    lastBlindResult = null;
-    setScreen('ready');
-    renderReady();
+    handleResetRoundClick(dom.retryRoundBtn, true);
   });
   dom.tapeAgainBtn.addEventListener('click', () => {
     if (prefs.mode === 'blind') blindRecords = [];
@@ -3951,6 +4210,9 @@ if (typeof module !== 'undefined') module.exports = { messages, uiStrings, getUI
       } else if (phase === 'ready' && tag !== 'BUTTON' && tag !== 'A') {
         e.preventDefault();
         startRun();
+      } else if (phase === 'reveal' && tag !== 'BUTTON' && tag !== 'A') {
+        e.preventDefault();
+        startNextBlindPlayer();
       }
     }
   });

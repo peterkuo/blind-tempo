@@ -82,8 +82,12 @@
   let rafId = null;
   let heartbeatTimer = null;
   let beatTimers = [];
+  let scheduledOscs = [];
   let flashTimer = null;
   let toastTimer = null;
+  let toastHideTimer = null;
+  let resetConfirmTimer = null;
+  let resetConfirmBtn = null;
   let heartStep = 0;
 
   // Exposed for site.js update guard
@@ -136,6 +140,7 @@
     beatCues: $('beatCues'),
     roundsLabel: $('roundsLabel'),
     beatRounds: $('beatRounds'),
+    beatMuteNotice: $('beatMuteNotice'),
     startBtn: $('startBtn'),
     startBtnLabel: $('startBtnLabel'),
     startBtnSub: $('startBtnSub'),
@@ -150,7 +155,10 @@
     revealDelta: $('revealDelta'),
     revealTag: $('revealTag'),
     revealMiniTape: $('revealMiniTape'),
+    nextPlayerNameInput: $('nextPlayerNameInput'),
     nextPlayerBtn: $('nextPlayerBtn'),
+    nextPlayerBtnLabel: $('nextPlayerBtnLabel'),
+    nextPlayerBtnSub: $('nextPlayerBtnSub'),
     showTapeBtn: $('showTapeBtn'),
     retryRoundBtn: $('retryRoundBtn'),
     tapePanel: $('tapePanel'),
@@ -275,6 +283,7 @@
     });
 
     dom.startBtnSub.textContent = t.spaceHint;
+    if (dom.nextPlayerBtnSub) dom.nextPlayerBtnSub.textContent = t.spaceHint;
     dom.cancelRunBtn.textContent = t.cancel;
     dom.copySummaryLabel.textContent = t.copySummary;
     dom.helpIntroTitle.textContent = t.helpIntroTitle;
@@ -334,10 +343,10 @@
     }
   }
 
-  function playWoodblock(accent) {
+  function playWoodblock(accent, atTime) {
     const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
+    if (!ctx) return null;
+    const now = typeof atTime === 'number' ? atTime : ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
@@ -350,6 +359,7 @@
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.08);
+    return osc;
   }
 
   function playRelayTick() {
@@ -432,12 +442,59 @@
     } catch { /* unsupported */ }
   }
 
-  // Toast
+  // Toast (Top Layer safe via popover="manual")
   function showToast(msg) {
     clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
     dom.toast.textContent = msg;
+    if (typeof dom.toast.showPopover === 'function') {
+      try {
+        if (!dom.toast.matches(':popover-open')) dom.toast.showPopover();
+      } catch { /* ignore */ }
+    }
     dom.toast.classList.add('show');
-    toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 1800);
+    toastTimer = setTimeout(() => {
+      dom.toast.classList.remove('show');
+      if (typeof dom.toast.hidePopover === 'function') {
+        toastHideTimer = setTimeout(() => {
+          try {
+            if (dom.toast.matches(':popover-open')) dom.toast.hidePopover();
+          } catch { /* ignore */ }
+        }, 200);
+      }
+    }, 2000);
+  }
+
+  function clearResetConfirm() {
+    if (resetConfirmTimer !== null) {
+      clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = null;
+    }
+    if (resetConfirmBtn) {
+      resetConfirmBtn.classList.remove('is-confirming');
+      resetConfirmBtn.textContent = tr().clearRound;
+      resetConfirmBtn = null;
+    }
+  }
+
+  function handleResetRoundClick(btn, returnToReady) {
+    const t = tr();
+    if (blindRecords.length === 0) return;
+    if (resetConfirmBtn !== btn) {
+      clearResetConfirm();
+      resetConfirmBtn = btn;
+      btn.classList.add('is-confirming');
+      btn.textContent = t.confirmReset;
+      showToast(fmt(t.confirmResetToast, { n: blindRecords.length }));
+      resetConfirmTimer = setTimeout(clearResetConfirm, 3500);
+      return;
+    }
+    clearResetConfirm();
+    blindRecords = [];
+    lastBlindResult = null;
+    if (returnToReady) setScreen('ready');
+    renderReady();
+    showToast(t.roundResetDone);
   }
 
   // Timers cleanup
@@ -452,6 +509,10 @@
     }
     for (const id of beatTimers) clearTimeout(id);
     beatTimers = [];
+    for (const osc of scheduledOscs) {
+      try { osc.stop(); } catch { /* already stopped */ }
+    }
+    scheduledOscs = [];
     if (flashTimer !== null) {
       clearTimeout(flashTimer);
       flashTimer = null;
@@ -462,6 +523,7 @@
   }
 
   function setScreen(nextPhase) {
+    clearResetConfirm();
     phase = nextPhase;
     const inRun = window.isSessionActive();
     dom.blindStage.hidden = !inRun;
@@ -471,6 +533,13 @@
     if (inRun) {
       dom.blindStage.focus({ preventScroll: true });
     }
+  }
+
+  function updateBeatMuteNotice() {
+    if (!dom.beatMuteNotice) return;
+    const show = prefs.mode === 'beat' && prefs.beatCue === 'audio' && !prefs.sound;
+    dom.beatMuteNotice.hidden = !show;
+    if (show) dom.beatMuteNotice.textContent = tr().beatMutedWarning;
   }
 
   function renderSoundControls() {
@@ -484,6 +553,7 @@
     dom.soundSettingBtn.textContent = prefs.sound ? t.heartOn : t.heartOff;
     dom.hapticsSettingBtn.setAttribute('aria-pressed', String(prefs.haptics));
     dom.hapticsSettingBtn.textContent = prefs.haptics ? t.heartOn : t.heartOff;
+    updateBeatMuteNotice();
   }
 
   function renderReady() {
@@ -497,19 +567,31 @@
     dom.beatControls.hidden = mode !== 'beat';
 
     if (mode === 'blind') {
+      const lockedTarget = blindRecords.length > 0 ? blindRecords[0].targetMs / 1000 : null;
+      if (lockedTarget !== null && prefs.blindTarget !== lockedTarget) {
+        prefs.blindTarget = lockedTarget;
+      }
       dom.dialEyebrow.textContent = t.modeBlind;
       setDialValue(prefs.blindTarget.toFixed(2), t.secUnit);
       const vis = prefs.blindTarget <= 3 ? 1.2 : 3.0;
       dom.dialHint.textContent = fmt(t.blackoutHintShort, { s: vis.toFixed(1) });
       dom.startBtnLabel.textContent = t.startBlind;
       dom.blindTargets.querySelectorAll('[data-target]').forEach(btn => {
-        btn.setAttribute('aria-pressed', String(Number(btn.dataset.target) === prefs.blindTarget));
+        const val = Number(btn.dataset.target);
+        btn.setAttribute('aria-pressed', String(val === prefs.blindTarget));
+        if (lockedTarget !== null && val !== lockedTarget) {
+          btn.setAttribute('aria-disabled', 'true');
+        } else {
+          btn.removeAttribute('aria-disabled');
+        }
       });
       dom.heartToggle.setAttribute('aria-pressed', String(prefs.fakeHeart));
       dom.heartToggleText.textContent = prefs.fakeHeart ? t.heartOn : t.heartOff;
       dom.readyFoot.hidden = blindRecords.length === 0;
       dom.viewTapeReadyBtn.textContent = fmt(t.viewTape, { n: blindRecords.length });
-      dom.clearRoundReadyBtn.textContent = t.clearRound;
+      if (resetConfirmBtn !== dom.clearRoundReadyBtn) {
+        dom.clearRoundReadyBtn.textContent = t.clearRound;
+      }
     } else if (mode === 'relay') {
       dom.dialEyebrow.textContent = t.modeRelay;
       setDialValue(prefs.relayTarget.toFixed(2), t.secUnit);
@@ -539,6 +621,7 @@
       });
       dom.readyFoot.hidden = true;
     }
+    updateBeatMuteNotice();
   }
 
   function setDialValue(mainText, unit) {
@@ -596,9 +679,10 @@
   }
 
   // Start Run
-  function startRun() {
+  function startRun(overridePlayerName) {
     clearRunTimers();
-    ensureAudio();
+    clearResetConfirm();
+    const ctx = ensureAudio();
     const t = tr();
     dom.beatLampWrap.hidden = true;
     dom.blindClock.hidden = false;
@@ -607,13 +691,15 @@
     lastTapAt = 0;
 
     if (prefs.mode === 'blind') {
-      const targetMs = prefs.blindTarget * 1000;
-      calibMs = prefs.blindTarget <= 3 ? 1200 : 3000;
+      const targetSec = blindRecords.length > 0 ? blindRecords[0].targetMs / 1000 : prefs.blindTarget;
+      const targetMs = targetSec * 1000;
+      calibMs = targetSec <= 3 ? 1200 : 3000;
       runStart = performance.now();
       dom.blindPhase.textContent = t.visiblePhase;
       dom.blindPrompt.textContent = t.tapStop;
-      const playerName = dom.playerNameInput.value.trim() || (t.playerPrefix + (blindRecords.length + 1));
-      dom.blindSub.textContent = playerName + ' · ' + prefs.blindTarget.toFixed(2) + 's';
+      const rawName = typeof overridePlayerName === 'string' ? overridePlayerName.trim() : dom.playerNameInput.value.trim();
+      const playerName = rawName || (t.playerPrefix + (blindRecords.length + 1));
+      dom.blindSub.textContent = playerName + ' · ' + targetSec.toFixed(2) + 's';
       setScreen('running-visible');
       const tick = () => {
         const elapsed = performance.now() - runStart;
@@ -670,7 +756,16 @@
       dom.blindSub.textContent = prefs.bpm + ' BPM · ' + totalTaps + ' taps';
       setScreen('running-cue');
 
-      beatStartAt = performance.now() + 260;
+      const leadMs = 260;
+      beatStartAt = performance.now() + leadMs;
+      const useAudioLookahead = prefs.beatCue === 'audio' && prefs.sound && ctx && ctx.state === 'running';
+      if (useAudioLookahead) {
+        const audioStart = ctx.currentTime + leadMs / 1000;
+        for (let i = 0; i < 4; i++) {
+          const osc = playWoodblock(i === 0, audioStart + i * (beatIntervalMs / 1000));
+          if (osc) scheduledOscs.push(osc);
+        }
+      }
       for (let i = 0; i < 4; i++) {
         const delay = Math.max(0, beatStartAt + i * beatIntervalMs - performance.now());
         beatTimers.push(setTimeout(() => {
@@ -681,14 +776,17 @@
           void dom.beatLamp.offsetWidth;
           dom.beatLamp.classList.add(i === 0 ? 'accent' : 'lit');
           beatTimers.push(setTimeout(() => dom.beatLamp.classList.remove('lit', 'accent'), Math.min(180, beatIntervalMs * 0.42)));
-          if (prefs.beatCue === 'audio') playWoodblock(i === 0);
-          else vibrate(i === 0 ? 35 : 18);
+          if (prefs.beatCue === 'audio') {
+            if (!useAudioLookahead) playWoodblock(i === 0);
+          } else {
+            vibrate(i === 0 ? 35 : 18);
+          }
         }, delay));
       }
       // Enter silent phase right after beat 4 concludes (midway before beat 5)
       const silentDelay = Math.max(0, beatStartAt + 3.45 * beatIntervalMs - performance.now());
       beatTimers.push(setTimeout(() => {
-        if (phase !== 'running-cue') return;
+        if (phase !== 'running-cue' || beatTaps.length > 0) return;
         phase = 'running-silent';
         dom.beatLampWrap.hidden = true;
         dom.blindPhase.textContent = t.silentPhase;
@@ -791,11 +889,18 @@
         renderTape();
       }
     } else {
-      // Blind Beat: allow tapping starting right after cue beat 4 starts (+ 0.35 interval)
+      // Blind Beat: allow tapping starting right after cue beat 4 starts (+ 0.3 interval)
       const earliest = beatStartAt + 3.3 * beatIntervalMs;
       if (now < earliest) return;
       if (lastTapAt && now - lastTapAt < DEBOUNCE_MS) return;
       lastTapAt = now;
+
+      if (phase === 'running-cue') {
+        phase = 'running-silent';
+        dom.beatLampWrap.hidden = true;
+        dom.blindPhase.textContent = t.silentPhase;
+        dom.blindPrompt.textContent = t.tapBeat;
+      }
 
       const idx = beatTaps.length;
       const totalTaps = prefs.beatPlayers * prefs.beatRounds;
@@ -1045,6 +1150,8 @@
     }));
 
     // Ideal vertical grid ticks
+    const dense = total > 8;
+    let lastLabelX = -Infinity;
     res.taps.forEach((tap, i) => {
       const ix = xOf(tap.idealAt);
       const ax = xOf(tap.at);
@@ -1056,10 +1163,13 @@
         x1: ix, y1: 24, x2: ix, y2: 84,
         stroke: '#c83b1e', 'stroke-width': 1.2, 'stroke-dasharray': '3,3', opacity: 0.7
       }));
-      svg.append(svgEl('text', {
-        x: ix, y: 15, 'text-anchor': 'middle', 'font-size': 9,
-        'font-family': 'ui-monospace, Menlo, monospace', fill: '#5b554c'
-      }, '#' + tap.tap));
+      if (!dense || i === 0 || i === total - 1 || i % 2 === 0 || isWorst || isSpark) {
+        svg.append(svgEl('text', {
+          x: ix, y: 15, 'text-anchor': 'middle', 'font-size': 9,
+          'font-family': 'ui-monospace, Menlo, monospace', fill: isWorst ? '#c83b1e' : '#5b554c',
+          'font-weight': isWorst || isSpark ? 700 : 400
+        }, '#' + tap.tap));
+      }
 
       // Error bridge line
       svg.append(svgEl('line', {
@@ -1068,12 +1178,22 @@
       }));
       // Actual tap marker
       svg.append(svgEl('circle', {
-        cx: ax, cy: gridY, r: isWorst ? 6.5 : 5, fill: dotColor
+        cx: ax, cy: gridY, r: isWorst ? 6.5 : (dense ? 4.2 : 5), fill: dotColor
       }));
-      svg.append(svgEl('text', {
-        x: ax, y: i % 2 === 0 ? 96 : 85, 'text-anchor': 'middle', 'font-size': 8.5,
-        'font-family': 'ui-monospace, Menlo, monospace', fill: dotColor, 'font-weight': 700
-      }, tap.name + ' ' + formatDeltaMs(tap.absDeltaMs)));
+      if (!dense) {
+        svg.append(svgEl('text', {
+          x: ax, y: i % 2 === 0 ? 96 : 85, 'text-anchor': 'middle', 'font-size': 8.5,
+          'font-family': 'ui-monospace, Menlo, monospace', fill: dotColor, 'font-weight': 700
+        }, tap.name + ' ' + formatDeltaMs(tap.absDeltaMs)));
+      } else if (isWorst || isSpark) {
+        const yPos = isWorst ? 99 : (Math.abs(ax - lastLabelX) < 62 ? 86 : 99);
+        lastLabelX = ax;
+        const clampedX = Math.max(padX + 12, Math.min(W - padX - 12, ax));
+        svg.append(svgEl('text', {
+          x: clampedX, y: yPos, 'text-anchor': 'middle', 'font-size': 8.5,
+          'font-family': 'ui-monospace, Menlo, monospace', fill: dotColor, 'font-weight': 700
+        }, '#' + tap.tap + ' ' + tap.name + ' ' + formatDeltaMs(tap.absDeltaMs)));
+      }
     });
 
     return svg;
@@ -1098,9 +1218,17 @@
     dom.revealTag.className = 'reveal-tag ' + (rec.perfect ? 'is-perfect' : (rec.deltaMs > 0 ? 'is-late' : 'is-early'));
 
     dom.revealMiniTape.replaceChildren(buildErrorTapeSvg([rec], { compact: true }));
-    dom.nextPlayerBtn.textContent = t.nextChallenger;
+    if (dom.nextPlayerNameInput) {
+      dom.nextPlayerNameInput.value = '';
+      dom.nextPlayerNameInput.placeholder = fmt(t.nextNamePlaceholder, { p: t.playerPrefix + (blindRecords.length + 1) });
+    }
+    if (dom.nextPlayerBtnLabel) dom.nextPlayerBtnLabel.textContent = t.startNextPlayer;
+    else dom.nextPlayerBtn.textContent = t.startNextPlayer;
+    if (dom.nextPlayerBtnSub) dom.nextPlayerBtnSub.textContent = t.spaceHint;
     dom.showTapeBtn.textContent = fmt(t.viewTape, { n: blindRecords.length });
-    dom.retryRoundBtn.textContent = t.clearRound;
+    if (resetConfirmBtn !== dom.retryRoundBtn) {
+      dom.retryRoundBtn.textContent = t.clearRound;
+    }
   }
 
   function addKpi(label, val, toneClass) {
@@ -1358,12 +1486,42 @@
     await copyText(url, s.shareCopied, s.share, s.shareManual);
   }
 
+  async function handleTapeShare() {
+    const s = sys();
+    const t = tr();
+    const url = cleanShareUrl();
+    const shareText = lastSummaryText || s.shareText;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: s.shareTitle || s.appName, text: shareText, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const payload = lastSummaryText ? (lastSummaryText + '\n' + url) : url;
+    await copyText(payload, t.shareResultCopied || t.copied, s.share, t.manualCopy);
+  }
+
+  function blurOnPointer(e, el) {
+    if (e && e.detail > 0 && el && typeof el.blur === 'function') {
+      el.blur();
+    }
+  }
+
+  function startNextBlindPlayer() {
+    const nextName = dom.nextPlayerNameInput ? dom.nextPlayerNameInput.value.trim() : '';
+    if (dom.nextPlayerNameInput) dom.nextPlayerNameInput.value = '';
+    startRun(nextName);
+  }
+
   // Wire UI Events
-  dom.soundToggle.addEventListener('click', () => {
+  dom.soundToggle.addEventListener('click', e => {
     prefs.sound = !prefs.sound;
     savePrefs();
     renderSoundControls();
     if (prefs.sound) playWoodblock(false);
+    blurOnPointer(e, dom.soundToggle);
   });
   dom.soundSettingBtn.addEventListener('click', () => {
     prefs.sound = !prefs.sound;
@@ -1379,7 +1537,7 @@
   });
 
   dom.shareBtn.addEventListener('click', handleShare);
-  dom.tapeShareBtn.addEventListener('click', handleShare);
+  dom.tapeShareBtn.addEventListener('click', handleTapeShare);
   dom.helpBtn.addEventListener('click', () => {
     if (dom.helpDialog.showModal) dom.helpDialog.showModal();
     else dom.helpDialog.open = true;
@@ -1391,7 +1549,7 @@
 
   // Mode tabs
   [dom.tabBlind, dom.tabRelay, dom.tabBeat].forEach(tab => {
-    tab.addEventListener('click', () => {
+    tab.addEventListener('click', e => {
       const m = tab.dataset.mode;
       if (!VALID_MODES.includes(m)) return;
       clearRunTimers();
@@ -1399,6 +1557,7 @@
       savePrefs();
       setScreen('ready');
       renderReady();
+      blurOnPointer(e, tab);
     });
   });
 
@@ -1406,15 +1565,26 @@
   dom.blindTargets.addEventListener('click', e => {
     const btn = e.target.closest('[data-target]');
     if (!btn) return;
-    prefs.blindTarget = Number(btn.dataset.target);
+    const nextTarget = Number(btn.dataset.target);
+    if (blindRecords.length > 0) {
+      const lockedSec = blindRecords[0].targetMs / 1000;
+      if (nextTarget !== lockedSec) {
+        showToast(fmt(tr().targetLockedHint, { s: lockedSec.toFixed(2) }));
+        blurOnPointer(e, btn);
+        return;
+      }
+    }
+    prefs.blindTarget = nextTarget;
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
-  dom.heartToggle.addEventListener('click', () => {
+  dom.heartToggle.addEventListener('click', e => {
     prefs.fakeHeart = !prefs.fakeHeart;
     savePrefs();
     renderReady();
     if (prefs.fakeHeart && prefs.sound) playHeartbeat(false);
+    blurOnPointer(e, dom.heartToggle);
   });
 
   dom.relayTargets.addEventListener('click', e => {
@@ -1423,16 +1593,19 @@
     prefs.relayTarget = Number(btn.dataset.relayTarget);
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
-  dom.relayMinus.addEventListener('click', () => {
+  dom.relayMinus.addEventListener('click', e => {
     prefs.relayPlayers = Math.max(2, prefs.relayPlayers - 1);
     savePrefs();
     renderReady();
+    blurOnPointer(e, dom.relayMinus);
   });
-  dom.relayPlus.addEventListener('click', () => {
+  dom.relayPlus.addEventListener('click', e => {
     prefs.relayPlayers = Math.min(8, prefs.relayPlayers + 1);
     savePrefs();
     renderReady();
+    blurOnPointer(e, dom.relayPlus);
   });
 
   dom.beatBpms.addEventListener('click', e => {
@@ -1441,16 +1614,19 @@
     prefs.bpm = Number(btn.dataset.bpm);
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
-  dom.beatMinus.addEventListener('click', () => {
+  dom.beatMinus.addEventListener('click', e => {
     prefs.beatPlayers = Math.max(2, prefs.beatPlayers - 1);
     savePrefs();
     renderReady();
+    blurOnPointer(e, dom.beatMinus);
   });
-  dom.beatPlus.addEventListener('click', () => {
+  dom.beatPlus.addEventListener('click', e => {
     prefs.beatPlayers = Math.min(8, prefs.beatPlayers + 1);
     savePrefs();
     renderReady();
+    blurOnPointer(e, dom.beatPlus);
   });
   dom.beatCues.addEventListener('click', e => {
     const btn = e.target.closest('[data-cue]');
@@ -1458,6 +1634,7 @@
     prefs.beatCue = btn.dataset.cue;
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
   dom.beatRounds.addEventListener('click', e => {
     const btn = e.target.closest('[data-rounds]');
@@ -1465,33 +1642,34 @@
     prefs.beatRounds = Number(btn.dataset.rounds);
     savePrefs();
     renderReady();
+    blurOnPointer(e, btn);
   });
 
   // Start & navigation actions
-  dom.startBtn.addEventListener('click', startRun);
+  dom.startBtn.addEventListener('click', () => startRun());
   dom.viewTapeReadyBtn.addEventListener('click', () => {
     if (blindRecords.length === 0) return;
     setScreen('tape');
     renderTape();
   });
   dom.clearRoundReadyBtn.addEventListener('click', () => {
-    blindRecords = [];
-    lastBlindResult = null;
-    renderReady();
+    handleResetRoundClick(dom.clearRoundReadyBtn, false);
   });
-  dom.nextPlayerBtn.addEventListener('click', () => {
-    setScreen('ready');
-    renderReady();
-  });
+  dom.nextPlayerBtn.addEventListener('click', startNextBlindPlayer);
+  if (dom.nextPlayerNameInput) {
+    dom.nextPlayerNameInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startNextBlindPlayer();
+      }
+    });
+  }
   dom.showTapeBtn.addEventListener('click', () => {
     setScreen('tape');
     renderTape();
   });
   dom.retryRoundBtn.addEventListener('click', () => {
-    blindRecords = [];
-    lastBlindResult = null;
-    setScreen('ready');
-    renderReady();
+    handleResetRoundClick(dom.retryRoundBtn, true);
   });
   dom.tapeAgainBtn.addEventListener('click', () => {
     if (prefs.mode === 'blind') blindRecords = [];
@@ -1540,6 +1718,9 @@
       } else if (phase === 'ready' && tag !== 'BUTTON' && tag !== 'A') {
         e.preventDefault();
         startRun();
+      } else if (phase === 'reveal' && tag !== 'BUTTON' && tag !== 'A') {
+        e.preventDefault();
+        startNextBlindPlayer();
       }
     }
   });

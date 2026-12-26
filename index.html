@@ -146,20 +146,23 @@
               <button id="beatPlus" class="step-btn" type="button" aria-label="Add player">+</button>
             </div>
           </div>
-          <div class="ctrl-row">
-            <span class="ctrl-label" id="cueLabel">4-Beat Cue</span>
-            <div class="chip-group" id="beatCues">
-              <button class="chip" type="button" data-cue="audio" aria-pressed="true">Woodblock</button>
-              <button class="chip" type="button" data-cue="visual" aria-pressed="false">Silent Pulse</button>
+          <div class="ctrl-row ctrl-row-split">
+            <div class="ctrl-sub">
+              <span class="ctrl-label" id="cueLabel">4-Beat Cue</span>
+              <div class="chip-group" id="beatCues">
+                <button class="chip" type="button" data-cue="audio" aria-pressed="true">Woodblock</button>
+                <button class="chip" type="button" data-cue="visual" aria-pressed="false">Silent Pulse</button>
+              </div>
+            </div>
+            <div class="ctrl-sub">
+              <span class="ctrl-label" id="roundsLabel">Rounds</span>
+              <div class="chip-group" id="beatRounds">
+                <button class="chip" type="button" data-rounds="1" aria-pressed="true">1×</button>
+                <button class="chip" type="button" data-rounds="2" aria-pressed="false">2×</button>
+              </div>
             </div>
           </div>
-          <div class="ctrl-row">
-            <span class="ctrl-label" id="roundsLabel">Rounds</span>
-            <div class="chip-group" id="beatRounds">
-              <button class="chip" type="button" data-rounds="1" aria-pressed="true">1×</button>
-              <button class="chip" type="button" data-rounds="2" aria-pressed="false">2×</button>
-            </div>
-          </div>
+          <p class="ctrl-warn" id="beatMuteNotice" role="status" hidden></p>
         </div>
 
         <div class="start-slot">
@@ -190,11 +193,17 @@
           </div>
         </div>
         <div class="reveal-tape-mini" id="revealMiniTape" aria-label="Error scale"></div>
+        <div class="reveal-next-name">
+          <input id="nextPlayerNameInput" class="text-input full-width" type="text" maxlength="20" autocomplete="off" placeholder="Next player name (optional)">
+        </div>
         <div class="reveal-actions">
-          <button id="nextPlayerBtn" class="primary-btn" type="button">Next Player</button>
-          <div class="action-pair">
-            <button id="showTapeBtn" class="secondary-btn" type="button">View Tape (1)</button>
-            <button id="retryRoundBtn" class="secondary-btn" type="button">Reset Round</button>
+          <button id="nextPlayerBtn" class="primary-btn" type="button">
+            <span id="nextPlayerBtnLabel">Start Next Player</span>
+            <small class="btn-sub" id="nextPlayerBtnSub">or press Space</small>
+          </button>
+          <button id="showTapeBtn" class="secondary-btn full-width" type="button">View Tape (1)</button>
+          <div class="reveal-danger-foot">
+            <button id="retryRoundBtn" class="text-danger-btn" type="button">Reset Round</button>
           </div>
         </div>
       </section>
@@ -354,6 +363,6 @@
     </footer>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 </body>
 </html>

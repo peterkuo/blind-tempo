@@ -1,7 +1,7 @@
 # 專案交接（blind-tempo）
 
 ## 目標與使用情境
-- **盲時紙帶｜Blind Tempo**（`v001 · Beta`）：零廣告、100% 離線團康盲測計時與節奏紙帶儀器，包含「盲煞 10.00」「接力湊秒」「盲拍紙帶」三模式，結算展開熱感應毫秒誤差紙帶圖。
+- **盲時紙帶｜Blind Tempo**（`v002 · Beta`）：零廣告、100% 離線團康盲測計時與節奏紙帶儀器，包含「盲煞 10.00」「接力湊秒」「盲拍紙帶」三模式，結算展開熱感應毫秒誤差紙帶圖。
 - 目標裝置：全裝置（手機單手／多人輪傳拍螢幕＋桌機／投影大螢幕按空白鍵）。
 
 ## 使用者已確認的偏好、專案例外及原因
@@ -51,14 +51,21 @@ node tools/preview.mjs
 - Google Search Console：未逐案設定 HTML 驗證標籤。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：19 / 19 PASS（含 18 語系系統殼、離線單檔一致性、GoatCounter 隱私隔離、歷史索引 `[]`、preview 白名單、互動控件引用檢查）。
-- `node tools/stability-lint.mjs blind-tempo`：PASS（0 error, 0 warn）。
-- `node tools/stability-smoke.mjs blind-tempo`：PASS（5 / 5 gates）。
-- 無頭瀏覽器深度產品 E2E（`product-e2e.mjs`）：18 / 18 PASS（含盲煞 10.00 / 3.00s 轉黑盲測與詐欺心跳、Reveal SVG、雙人紙帶排行、接力湊秒 3 棒分段 SVG、盲拍紙帶 140 BPM 無聲光點抓出帶偏源頭、桌機 `1280x800` 與手機 `390x844` 無水平溢位、`de` / `ar` RTL 無溢位、Help 19 語系選項、`file:// offline.html` 載入正常、0 `console.error` / `pageerror`）。
-- 視覺截圖複核：修正手機 `.text-input` 高度（`flex: 0 0 auto; height: 44px;`）與熱感應紙帶鋸齒邊緣（改為銳利三角形鋸齒），並修正 `offline.html` 中 `#installTitle` 缺失防呆與盲拍燈號內層計時器清理。
+- **v002 依 `docs/REVIEW.md` 修繕摘要（2026-12-26）**：
+  1. 結算頁 `#tapeShareBtn` 改為帶入 `lastSummaryText` 戰績摘要與無參數乾淨網址（`navigator.share` 與桌機複製 fallback 皆包含戰績）。
+  2. 修復點選參數 chip／tab／toggle／stepper 後焦點停在按鈕導致 `Space` 無法開跑的陷阱（滑鼠點擊後自動 `blur()`，保留鍵盤導覽）。
+  3. `#revealPanel` 主按鈕改為「下一位直接開跑」（支援選填下位暱稱與 `Space`/`Enter` 快捷鍵），減少每棒退回 `#readyPanel` 的冗餘步驟。
+  4. 清空局次防呆（R099）：將 `#retryRoundBtn` 移離 `#showTapeBtn` 改為低調 `.text-danger-btn`，並對 `#retryRoundBtn` 與 `#clearRoundReadyBtn` 加上免彈窗兩段式「再按一次確認重置」防誤刪。
+  5. `Blind Stop` 同局已有紀錄時鎖定目標秒數（防止跨秒數混算污染排行榜）。
+  6. `Blind Beat` 修復早拍（3.30–3.45×）與 `silentDelay` 競態覆蓋 `#blindSub`、以 `AudioContext.currentTime` 預排 4 拍木魚聲（取消時安全停止）、靜音選木魚時顯示提醒、高拍數（>8 拍）SVG 改為只標註關鍵點避免標籤重疊，並壓縮 `.meter-rule` 與合併 `4-Beat Cue`／`Rounds` 確保手機首屏可見主按鈕（chip 統一 `44px` 熱區，R100）。
+  7. `#toast` 升級 `popover="manual"` Top Layer 顯示（R098），避免被 `showModal()` 遮擋。
+- **v002 自動化測試結果**：
+  - `node tools/prepare-preview.mjs`：`v002` 編版並重建 `offline.html` 完成。
+  - `node --test tools/verify.mjs`：19 / 19 PASS。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs blind-tempo`：PASS（0 error, 0 warn）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs blind-tempo`：PASS（5 / 5 gates）。
 - 實機待測：iPhone Safari / Android Chrome 主畫面安裝名稱、實體震動回饋與 WebAudio 靜音鍵行為。
 
 ## 已知限制與下一步
-- `v001 · Beta` 其餘 16 語系產品文案暫退回英文備援（18 語系系統殼與 `directory-names.json` 已齊全），轉正前補齊全 18 語系產品文案。
-- 待外部網路複驗 `https://peterkuo.github.io/blind-tempo/` HTTP 200、實機安裝名稱／震動／音效與 `webApps` 佇列 `id: 23` 批次 `flush`。
-- 本輪文件更新後不升版號（仍維持 `v001 · Beta`）。
+- `v002 · Beta` 其餘 16 語系產品文案暫退回英文備援（18 語系系統殼與 `directory-names.json` 已齊全），轉正前補齊全 18 語系產品文案。
+- 待外部網路複驗 `https://peterkuo.github.io/blind-tempo/` HTTP 200、實機安裝名稱／震動／音效與 `webApps` 佇列批次 `flush`。
